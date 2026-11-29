@@ -1,0 +1,238 @@
+{
+  "version": "2026-11-29",
+  "review_status": "Demonstration rules - not clinically validated; clinician review pending",
+  "urgent_symptoms": [
+    "chest_pain",
+    "breathlessness"
+  ],
+  "urgent_message": "Chest pain or difficulty breathing may need urgent care. Contact local emergency services now; do not wait for this prototype.",
+  "urgent_banner": "Chest pain or difficulty breathing? Seek urgent care now. Do not wait for this app to assess you.",
+  "triage": {
+    "review_severity_at_least": 4,
+    "review_duration_days_at_least": 7
+  },
+  "severity_scale": [
+    {
+      "value": 1,
+      "label": "Mild"
+    },
+    {
+      "value": 2,
+      "label": "Noticeable"
+    },
+    {
+      "value": 3,
+      "label": "Moderate"
+    },
+    {
+      "value": 4,
+      "label": "Strong"
+    },
+    {
+      "value": 5,
+      "label": "Severe"
+    }
+  ],
+  "default_severity": 2,
+  "duration_limits": {
+    "min": 0,
+    "max": 365,
+    "default": 1
+  },
+  "age_limits": {
+    "min": 18,
+    "max": 120
+  },
+  "gender_options": [
+    "Female",
+    "Male",
+    "Other",
+    "Prefer not to say"
+  ],
+  "default_gender": "Prefer not to say",
+  "default_category": "General",
+  "symptom_categories": [
+    {
+      "name": "Breathing & chest",
+      "symptoms": [
+        "chest_pain",
+        "breathlessness",
+        "cough",
+        "phlegm",
+        "congestion"
+      ]
+    },
+    {
+      "name": "Nose, throat & eyes",
+      "symptoms": [
+        "continuous_sneezing",
+        "runny_nose",
+        "sinus_pressure",
+        "throat_irritation",
+        "loss_of_smell",
+        "redness_of_eyes",
+        "watering_from_eyes",
+        "swelled_lymph_nodes"
+      ]
+    },
+    {
+      "name": "Digestive",
+      "symptoms": [
+        "acidity",
+        "indigestion",
+        "stomach_pain",
+        "vomiting",
+        "diarrhoea",
+        "dehydration",
+        "sunken_eyes",
+        "ulcers_on_tongue",
+        "excessive_hunger"
+      ]
+    },
+    {
+      "name": "Head, vision & mood",
+      "symptoms": [
+        "headache",
+        "blurred_and_distorted_vision",
+        "visual_disturbances",
+        "stiff_neck",
+        "depression",
+        "irritability"
+      ]
+    },
+    {
+      "name": "General",
+      "symptoms": [
+        "high_fever",
+        "chills",
+        "shivering",
+        "fatigue",
+        "malaise",
+        "muscle_pain"
+      ]
+    }
+  ],
+  "guidance_triggers": {
+    "respiratory": [
+      "cough",
+      "runny_nose",
+      "continuous_sneezing",
+      "congestion",
+      "phlegm",
+      "throat_irritation",
+      "sinus_pressure"
+    ],
+    "digestive": [
+      "diarrhoea",
+      "vomiting",
+      "stomach_pain",
+      "indigestion",
+      "acidity",
+      "dehydration"
+    ],
+    "headache": [
+      "headache"
+    ]
+  },
+  "personalization": {
+    "method": "Transparent rule-based personalization of the attention level. It uses your profile, severity, duration and the dataset severity weights of the symptoms you selected. It does not change the classifier scores or SHAP values.",
+    "levels": [
+      {
+        "name": "Low",
+        "min_points": 0,
+        "advice": "Self-care and monitoring are usually reasonable. Seek advice if symptoms change or you are worried."
+      },
+      {
+        "name": "Moderate",
+        "min_points": 35,
+        "advice": "Consider booking a routine appointment with a doctor, especially if symptoms continue."
+      },
+      {
+        "name": "High",
+        "min_points": 65,
+        "advice": "Contact a doctor promptly. Use emergency services for severe or sudden symptoms."
+      }
+    ],
+    "urgent_level": "High",
+    "severity_points": {
+      "1": 0,
+      "2": 5,
+      "3": 12,
+      "4": 22,
+      "5": 30
+    },
+    "duration_points": [
+      {
+        "min_days": 0,
+        "points": 0
+      },
+      {
+        "min_days": 3,
+        "points": 5
+      },
+      {
+        "min_days": 7,
+        "points": 15
+      },
+      {
+        "min_days": 14,
+        "points": 25
+      }
+    ],
+    "age_points": [
+      {
+        "min_age": 18,
+        "points": 0,
+        "label": "18-39"
+      },
+      {
+        "min_age": 40,
+        "points": 5,
+        "label": "40-64"
+      },
+      {
+        "min_age": 65,
+        "points": 15,
+        "label": "65+"
+      }
+    ],
+    "history": {
+      "points_per_condition": 10,
+      "max_points": 20,
+      "terms": {
+        "asthma": "Asthma",
+        "copd": "COPD",
+        "diabetes": "Diabetes",
+        "diabetic": "Diabetes",
+        "heart disease": "Heart condition",
+        "heart condition": "Heart condition",
+        "heart failure": "Heart condition",
+        "cardiac": "Heart condition",
+        "hypertension": "High blood pressure",
+        "high blood pressure": "High blood pressure",
+        "kidney disease": "Kidney condition",
+        "renal": "Kidney condition",
+        "liver disease": "Liver condition",
+        "cirrhosis": "Liver condition",
+        "hepatitis": "Liver condition",
+        "immunocompromised": "Weakened immunity",
+        "immunosuppress": "Weakened immunity",
+        "weakened immune": "Weakened immunity",
+        "pregnan": "Pregnancy",
+        "cancer": "Cancer treatment or history",
+        "chemotherapy": "Cancer treatment or history"
+      },
+      "negation_words": [
+        "no",
+        "not",
+        "without",
+        "never",
+        "denies"
+      ]
+    },
+    "symptom_burden": {
+      "max_points": 20,
+      "max_weight": 7
+    }
+  }
+}

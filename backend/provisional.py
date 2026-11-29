@@ -4,6 +4,7 @@ from pathlib import Path
 import joblib,numpy as np,shap,sklearn
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'ml'))
 from pipeline import load_config,STATUS
+from rules import load_rules,triage_for,urgent_symptoms
 
 class ProvisionalEngine:
     def __init__(self,artifact_dir):
@@ -20,20 +21,21 @@ class ProvisionalEngine:
         if self.model.n_features_in_!=len(self.features):raise ValueError('Feature ordering mismatch')
         self.explainer=shap.TreeExplainer(self.model)
         self.catalog=[]
-        for key in sorted(set(self.features)|{'chest_pain','breathlessness'}):
+        for key in sorted(set(self.features)|urgent_symptoms()):
             extra=[k.replace('_',' ') for k,v in self.bundle['aliases'].items() if v==key]
             self.catalog.append((key,key.replace('_',' ').capitalize(),'|'.join([key.replace('_',' '),*extra])))
     def metadata(self):
         return {'mode':'provisional_dataset','model_version':self.bundle['model_version'],'dataset_status':STATUS,'trained':True,
           'clinical_validation':False,'source_url':self.bundle['source_url'],'classes':self.model.classes_.tolist()}
     def assess(self,keys,duration,severity):
-        urgent=bool({'chest_pain','breathlessness'}&set(keys))
+        rules=load_rules()
+        triage=triage_for(keys,duration,severity,rules);urgent=triage=='urgent'
         base=self.metadata()|{'notice':STATUS+'. Research prototype: scores are uncalibrated classifier outputs, not validated disease risks or diagnoses.',
-          'triage':'urgent' if urgent else ('review' if duration>=7 or severity>=4 else 'routine'),
+          'triage':triage,
           'guidance_status':'Dataset text is unreviewed; clinician review pending','diet':[], 'precautions':[],
           'message':'Only the configured disease classes are compared. Other conditions and healthy controls are not modeled.',
           'predictions':[],'explanations':[],'dataset_knowledge':[]}
-        if urgent:return base|{'message':'Chest pain or difficulty breathing may need urgent care. Contact local emergency services now; do not wait for this prototype.'}
+        if urgent:return base|{'message':rules['urgent_message']}
         known=set(keys)&set(self.features)
         if not known:return base|{'message':'No supported model symptoms selected. No classifier result is available.','abstained':True}
         row=np.array([[int(k in keys) for k in self.features]],dtype=np.uint8)
@@ -51,10 +53,18 @@ class ProvisionalEngine:
           class_names=self.model.classes_.tolist(),categorical_features=list(range(len(self.features))),discretize_continuous=False,random_state=42,mode='classification')
         label=int(np.argmax(self.model.predict_proba(row.reshape(1,-1))[0]))
         explanation=explainer.explain_instance(row,self.model.predict_proba,labels=(label,),num_features=min(10,len(self.features)),num_samples=1000)
-        return {'method':'LIME','class':str(self.model.classes_[label]),'factors':explanation.as_list(label=label),'local_fidelity_r2':float(explanation.score),
+        return {'method':'LIME','class':str(self.model.classes_[label]),'factors':[[readable_factor(name),value] for name,value in explanation.as_list(label=label)],'local_fidelity_r2':float(explanation.score),
           'notice':'Local surrogate approximation; neither causal explanation nor clinical validation.','dataset_status':STATUS}
+
+def readable_factor(name):
+    """Turn a LIME feature label such as 'chills=1' into 'Chills · present'."""
+    key,_,value=name.partition('=')
+    state={'1':'present','0':'absent'}.get(value.strip())
+    label=key.strip().replace('_',' ').capitalize()
+    return f'{label} · {state}' if state else label
 
 def load_active_engine():
     config=load_config();directory=config['artifact_dir']
-    if (directory/'manifest.json').exists():return ProvisionalEngine(directory)
-    return None
+    if not (directory/'manifest.json').exists():
+        raise RuntimeError(f'No trained model found in {directory}. Run ml/train.py on the inspected dataset first.')
+    return ProvisionalEngine(directory)

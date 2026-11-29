@@ -5,12 +5,20 @@
   "raw_dir": "dataset/raw",
   "processed_dir": "dataset/processed",
   "artifact_dir": "ml/artifacts/provisional",
-  "diseases": ["Common Cold", "Migraine", "GERD", "Allergy", "Gastroenteritis"],
+  "diseases": [
+    "Common Cold",
+    "Migraine",
+    "GERD",
+    "Allergy",
+    "Gastroenteritis"
+  ],
   "scope_status": "Candidate five-class development scope; verify against actual CSV coverage and supervisor approval",
   "random_seed": 42,
   "test_fraction": 0.25,
   "min_unique_patterns_per_class": 4,
   "n_estimators": 200,
   "max_depth": 12,
-  "clinical_validation": false
+  "clinical_validation": false,
+  "comparison_report": "docs/final-report-work/evaluation_2a/app_5_classes/results.json",
+  "performance_notice": "Internal evidence on a small template dataset (36 unique patterns after removing duplicates). Near-perfect scores reflect closely related training patterns, not accuracy on real patients."
 }

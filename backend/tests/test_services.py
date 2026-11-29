@@ -68,7 +68,7 @@ def test_validation_and_consent(service):
 def test_migrations_integrity_and_seed_idempotency(service):
     a=service;a.migrate();a.migrate()
     with a.db() as d:
-        assert d.execute('SELECT count(*) FROM schema_migrations').fetchone()[0]==4
+        assert d.execute('SELECT count(*) FROM schema_migrations').fetchone()[0]==len(list((a.ROOT/'database'/'migrations').glob('*.sql')))
         assert d.execute('SELECT count(*) FROM symptoms').fetchone()[0]==len(a.SYMPTOMS)
         assert d.execute('SELECT count(*) FROM guidance').fetchone()[0]==3
         assert d.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
@@ -93,6 +93,6 @@ def test_failed_migration_rolls_back_ddl(service,tmp_path,monkeypatch):
     with pytest.raises(sqlite3.OperationalError):a.migrate()
     with a.db() as d:
         assert 'should_rollback' not in [r['name'] for r in d.execute('PRAGMA table_info(users)')]
-        assert d.execute('SELECT count(*) FROM schema_migrations').fetchone()[0]==4
+        assert d.execute('SELECT count(*) FROM schema_migrations').fetchone()[0]==len(list((Path(__file__).resolve().parents[2]/'database'/'migrations').glob('*.sql')))
 
 

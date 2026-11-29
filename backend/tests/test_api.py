@@ -76,7 +76,7 @@ def test_migrations_idempotent_and_foreign_keys(service):
     app,c=service
     app.migrate(); app.migrate()
     with app.db() as d:
-        assert d.execute('SELECT count(*) FROM schema_migrations').fetchone()[0]==4
+        assert d.execute('SELECT count(*) FROM schema_migrations').fetchone()[0]==len(list((app.ROOT/'database'/'migrations').glob('*.sql')))
         assert d.execute('SELECT count(*) FROM symptoms').fetchone()[0]==len(app.SYMPTOMS)
         assert d.execute('SELECT count(*) FROM guidance').fetchone()[0]==3
         assert d.execute('PRAGMA integrity_check').fetchone()[0]=='ok'

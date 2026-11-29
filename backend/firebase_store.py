@@ -72,7 +72,13 @@ class FirebaseStore:
     def history(self,user):
         # Firestore single-field descending index is normally automatic.
         docs=self.reports(user['id']).order_by('created_at',direction='DESCENDING').limit(100).stream()
-        return [{'id':s.id,**{k:s.to_dict()[k] for k in ['created_at','severity','duration_days']}} for s in docs]
+        rows=[]
+        for s in docs:
+            data=s.to_dict();report=data.get('report',{})
+            predictions=report.get('predictions') or [{}]
+            rows.append({'id':s.id,**{k:data[k] for k in ['created_at','severity','duration_days']},
+              'top_label':predictions[0].get('label'),'risk_level':(report.get('risk_assessment') or {}).get('level'),'triage':report.get('triage')})
+        return rows
     def report(self,aid,user):
         snap=self.reports(user['id']).document(aid).get()
         if not snap.exists:raise HTTPException(404,'Report not found')
@@ -81,6 +87,13 @@ class FirebaseStore:
         doc=self.reports(user['id']).document(aid)
         if not doc.get().exists:raise HTTPException(404,'Report not found')
         doc.delete()
+    def save_feedback(self,aid,data,user):
+        doc=self.reports(user['id']).document(aid).collection('feedback').document('response')
+        doc.set(data|{'updated_at':datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')})
+        return doc.get().to_dict()
+    def get_feedback(self,aid,user):
+        snap=self.reports(user['id']).document(aid).collection('feedback').document('response').get()
+        return snap.to_dict() if snap.exists else None
     def guidance(self):return [d.to_dict()|{'id':d.id} for d in self.client.collection('guidance').stream()]
     def seed(self,symptoms,guidance,diseases=()):
         # Admin-only explicit command. Catalog documents have stable IDs.

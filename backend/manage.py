@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import app
 
 parser=argparse.ArgumentParser()
-parser.add_argument('command',choices=['init','check','backup','openapi','seed-demo'])
+parser.add_argument('command',choices=['init','check','backup','openapi','seed-demo','feedback-summary'])
 args=parser.parse_args()
 if args.command=='init':
     app.migrate(); print('Migrations applied; symptom and guidance seeds present:',app.DB)
@@ -15,7 +15,7 @@ elif args.command=='check':
     with app.db() as c:
         print('Integrity:',c.execute('PRAGMA integrity_check').fetchone()[0])
         print('Foreign key issues:',len(c.execute('PRAGMA foreign_key_check').fetchall()))
-        for table in ['users','symptoms','assessments','assessment_symptoms','guidance','diseases','model_registry']:
+        for table in ['users','symptoms','assessments','assessment_symptoms','guidance','diseases','model_registry','feedback']:
             print(table,c.execute('SELECT count(*) FROM '+table).fetchone()[0])
 elif args.command=='backup':
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
@@ -26,6 +26,9 @@ elif args.command=='backup':
 elif args.command=='openapi':
     p=app.ROOT/'docs'/'openapi.json';p.parent.mkdir(exist_ok=True)
     p.write_text(json.dumps(app.app.openapi(),indent=2)); print(p)
+elif args.command=='feedback-summary':
+    import feedback
+    with app.db() as c: print(json.dumps(feedback.summary(c),indent=2))
 elif args.command=='seed-demo':
     import os
     password=os.getenv('SYMPC_DEMO_PASSWORD')

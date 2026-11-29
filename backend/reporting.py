@@ -5,17 +5,22 @@ def weight_bar(value, scale):
     return ('+' if value>=0 else '-')*count
 
 def pdf_report(report, lime=None):
-    indicator={'urgent':'High','review':'Medium','routine':'Low'}.get(report['triage'],'Unavailable')
     provisional=report.get('mode')=='provisional_dataset'
     lines=['SympCare | Educational assessment report', 'NOT A DIAGNOSIS - '+('PROVISIONAL DATASET' if provisional else 'SYNTHETIC DEMO'),
       report.get('dataset_status','Provisional dataset - pending supervisor approval'),
       'Assessment: '+report['id'], 'Model: '+report['model_version'],
-      'Rule-based indicator: '+indicator,
-      'High: urgent symptom rule. Medium: severity >=4/5 or duration >=7 days. Low: neither threshold.',
-      'Indicators are not clinically validated.', 'Symptoms: '+', '.join(report['symptoms']),
+      'Symptoms: '+', '.join(report['symptoms']),
       'Severity: '+str(report['severity'])+'/5; duration: '+str(report['duration_days'])+' days',
-      report['notice'], report['message'], '', 'Uncalibrated model scores (not clinical risk):']
+      report['notice'], report['message']]
+    risk=report.get('risk_assessment')
+    if risk:
+        lines+=['','Personalized attention level: '+risk['level']+f" ({risk['points']} points)",risk['advice']]
+        lines+=[f"- {f['factor']}: +{f['points']} ({f['detail']})" for f in risk['factors']]
+        lines+=[risk['method'],risk['review_status']]
+    lines+=['','Uncalibrated model scores (not clinical risk):']
     for p in report['predictions']: lines.append(f"{p['label']}: {p['demo_score']:.1%}")
+    if report.get('plain_explanation'):
+        lines+=['','In plain words:',*report['plain_explanation']]
     lines+=['','Tree SHAP contributions (association, not causation):']
     shap_scale=max((abs(e['contribution']) for e in report['explanations']),default=0)
     for e in report['explanations']:
@@ -25,8 +30,6 @@ def pdf_report(report, lime=None):
         lime_scale=max((abs(value) for _,value in lime['factors']),default=0)
         for label,value in lime['factors']:
             lines.append(f'{label}: {value:+.5f} {weight_bar(value,lime_scale)}')
-    if report.get('context_notice'):
-        lines+=['',report['context_notice']]
     lines+=['','General information - not personalized medical advice:']
     for g in report.get('guidance',[]):
         lines += [g['title'],*g['diet'],*g['precautions'],'Source: '+g['source_url'],g['review_status']]

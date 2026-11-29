@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sympcare/api.dart';
 import 'package:sympcare/main.dart';
+import 'package:sympcare/screens/feedback_form.dart';
 
 /// Endpoint fixtures exercise UI state and payloads, not clinical inference.
 void main() {
@@ -29,7 +30,38 @@ void main() {
         ],
         'guidance': <dynamic>[],
         'dataset_knowledge': <dynamic>[],
+        'symptoms': ['cough'],
+        'risk_assessment': {
+          'level': 'Moderate',
+          'points': 40,
+          'advice': 'Fixture advice for attention level.',
+          'method': 'Fixture method.',
+          'review_status': 'Fixture review status.',
+          'factors': [
+            {'factor': 'Reported severity', 'points': 5, 'detail': '2 of 5'},
+          ],
+        },
+        'plain_explanation': ['Fixture plain explanation line.'],
       };
+      final rules = {
+        'severity_scale': [
+          for (final (i, l) in ['Mild', 'Noticeable', 'Moderate', 'Strong', 'Severe'].indexed)
+            {'value': i + 1, 'label': l},
+        ],
+        'default_severity': 2,
+        'duration_limits': {'min': 0, 'max': 365, 'default': 1},
+        'age_limits': {'min': 18, 'max': 120},
+        'gender_options': ['Female', 'Male', 'Other', 'Prefer not to say'],
+        'default_gender': 'Prefer not to say',
+        'categories': ['Breathing & chest'],
+        'urgent_banner': 'Fixture urgent banner.',
+        'risk_levels': [
+          {'name': 'Low', 'advice': 'a'},
+          {'name': 'Moderate', 'advice': 'b'},
+          {'name': 'High', 'advice': 'c'},
+        ],
+      };
+      Map<String, dynamic>? savedFeedback;
       final api = Api(
         client: MockClient((req) async {
           requests.add(req);
@@ -69,7 +101,18 @@ void main() {
               ];
               break;
             case '/model':
-              response = {'mode': 'synthetic_demo', 'trained': false};
+              response = {'mode': 'synthetic_demo', 'trained': false, 'classes': ['Fixture pattern']};
+              break;
+            case '/rules':
+              response = rules;
+              break;
+            case '/assessments/fixture-assessment/feedback':
+              if (req.method == 'PUT') {
+                savedFeedback = Map<String, dynamic>.from(jsonDecode(req.body) as Map);
+                response = {...savedFeedback!, 'updated_at': '2026-11-29 10:00:00'};
+              } else {
+                response = null;
+              }
               break;
             case '/assessments':
               if (req.method == 'POST') {
@@ -83,6 +126,9 @@ void main() {
                           'created_at': '2026-11-03 12:00:00',
                           'severity': 2,
                           'duration_days': 1,
+                          'top_label': 'Fixture pattern',
+                          'risk_level': 'Moderate',
+                          'triage': 'routine',
                         },
                       ]
                     : [];
@@ -136,6 +182,23 @@ void main() {
       await tester.tap(find.text('Create assessment'));
       await tester.pumpAndSettle();
       expect(find.text('Software test result only.'), findsOneWidget);
+      expect(find.text('Fixture advice for attention level.'), findsOneWidget);
+      expect(find.text('Fixture plain explanation line.'), findsOneWidget);
+      final ratings = find.descendant(
+        of: find.byType(FeedbackForm),
+        matching: find.widgetWithText(OutlinedButton, '4'),
+      );
+      expect(ratings, findsNWidgets(3));
+      for (int i = 0; i < 3; i++) {
+        await tester.ensureVisible(ratings.at(i));
+        await tester.tap(ratings.at(i));
+        await tester.pump();
+      }
+      await tester.ensureVisible(find.text('Save feedback'));
+      await tester.tap(find.text('Save feedback'));
+      await tester.pumpAndSettle();
+      expect(savedFeedback?['usefulness'], 4);
+      expect(savedFeedback?['trust'], 4);
       final submitted = requests.firstWhere(
         (r) => r.url.path == '/assessments' && r.method == 'POST',
       );

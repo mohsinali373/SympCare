@@ -26,20 +26,36 @@ class Api {
         await client.send(req).timeout(const Duration(seconds: 30)),
       );
       if (res.statusCode >= 400) {
-        final detail = jsonDecode(res.body)['detail'];
         if (res.statusCode == 401) token = null;
-        throw ApiError(detail is String ? detail : 'Please check your inputs.');
+        throw ApiError(_errorMessage(res));
       }
       return res.body.isEmpty ? null : jsonDecode(res.body);
     } on ApiError {
       rethrow;
     } on TimeoutException {
       throw ApiError('The server took too long. Please try again.');
-    } catch (_) {
+    } on Exception {
       throw ApiError(
         'Could not connect. Check that the backend is running and the API address is correct.',
       );
     }
+  }
+
+  static const _validationStatus = 422;
+
+  /// Server-provided detail when present; never misreports a reachable
+  /// server with an unexpected body as a connection failure.
+  static String _errorMessage(http.Response res) {
+    try {
+      final body = jsonDecode(res.body);
+      final detail = body is Map ? body['detail'] : null;
+      if (detail is String) return detail;
+    } on FormatException {
+      // Fall through to a status-based message.
+    }
+    return res.statusCode == _validationStatus
+        ? 'Please check your inputs.'
+        : 'The server returned an error (${res.statusCode}). Please try again.';
   }
 
   Future<Uint8List> report(String id) async {

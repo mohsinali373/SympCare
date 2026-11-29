@@ -1,0 +1,2 @@
+CREATE TABLE feedback(assessment_id TEXT PRIMARY KEY REFERENCES assessments(id) ON DELETE CASCADE, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, usefulness INTEGER NOT NULL CHECK(usefulness BETWEEN 1 AND 5), explanation_clarity INTEGER NOT NULL CHECK(explanation_clarity BETWEEN 1 AND 5), trust INTEGER NOT NULL CHECK(trust BETWEEN 1 AND 5), confirmed_condition TEXT, comment TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX idx_feedback_user ON feedback(user_id)
