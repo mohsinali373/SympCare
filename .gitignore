@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+mobile/.dart_tool/
+mobile/build/
+mobile/android/local.properties
+*.keystore
+*service-account*.json
+.env
+.local-cache/
+local-runtime.json
+firebase/config.local.json

@@ -1,0 +1,7 @@
+protocol,model,folds,predictions,pooled_accuracy,pooled_macro_precision,pooled_macro_recall,pooled_macro_f1,fold_mean_accuracy,fold_mean_macro_precision,fold_mean_macro_recall,fold_mean_macro_f1,fold_sd_accuracy,fold_sd_macro_precision,fold_sd_macro_recall,fold_sd_macro_f1
+stratified,random_forest,5,36,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0
+stratified,svm,5,36,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0
+stratified,logistic_regression,5,36,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0
+repeated,random_forest,25,180,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0
+repeated,svm,25,180,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0
+repeated,logistic_regression,25,180,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.0,0.0,0.0,0.0

@@ -1,0 +1,5 @@
+[
+  {"id":"respiratory","title":"General cold self-care information","diet":["Choose healthy food and drink fluids. Follow any fluid restrictions prescribed for you."],"precautions":["Rest and wash your hands regularly.","Seek professional advice for worsening symptoms or concerns."],"source":"https://www.nhs.uk/conditions/common-cold/"},
+  {"id":"digestive","title":"General diarrhoea and vomiting self-care information","diet":["Eat when comfortable; fatty or spicy foods may be harder to tolerate.","Take small sips of fluids if you feel sick; follow prescribed fluid restrictions."],"precautions":["Wash hands with soap and water to reduce spread.","Seek medical advice if you cannot keep fluids down or have signs of dehydration."],"source":"https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/"},
+  {"id":"headache","title":"General headache self-care information","diet":["Avoid skipping meals. Drink water within any prescribed fluid limits."],"precautions":["Take breaks from prolonged screen strain.","Seek medical advice for recurring, worsening or unusual headaches."],"source":"https://www.nhs.uk/symptoms/headaches/"}
+]

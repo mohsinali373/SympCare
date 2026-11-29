@@ -1,0 +1,8 @@
+sssss.....................                                               [100%]
+============================== warnings summary ===============================
+work\python\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\ZOVARI LAPTOP\Documents\Codex\2026-11-03\referenced-chatgpt-conversation-this-is-an\work\python\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+21 passed, 5 skipped, 1 warning in 9.89s

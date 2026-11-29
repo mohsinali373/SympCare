@@ -1,0 +1,7 @@
+Running Gradle task 'assembleRelease'...                        
+WARNING: Your Android app project: app located at: C:\Users\ZOVARI LAPTOP\Documents\Codex\2026-11-03\referenced-chatgpt-conversation-this-is-an\work\design-pass\mobile\android\app\build.gradle.kts
+applies the Kotlin Gradle Plugin, which will cause build failures in future versions of Flutter.
+Please migrate your app to Built-in Kotlin using this guide: https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin/for-app-developers
+
+Running Gradle task 'assembleRelease'...                           76.4s
+√ Built build\app\outputs\flutter-apk\app-release.apk (50.0MB)

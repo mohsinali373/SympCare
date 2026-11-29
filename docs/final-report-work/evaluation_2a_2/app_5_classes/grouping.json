@@ -1,0 +1,19 @@
+{
+  "jaccard_threshold": 0.75,
+  "grouping": "same disease connected components",
+  "groups_per_label": {
+    "Allergy": 1,
+    "Common Cold": 1,
+    "GERD": 1,
+    "Gastroenteritis": 1,
+    "Migraine": 1
+  },
+  "labels_with_one_group": [
+    "Allergy",
+    "Common Cold",
+    "GERD",
+    "Gastroenteritis",
+    "Migraine"
+  ],
+  "total_groups": 5
+}

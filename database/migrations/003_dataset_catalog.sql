@@ -1,0 +1,2 @@
+CREATE TABLE diseases(id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, description TEXT NOT NULL, precautions_json TEXT NOT NULL CHECK(json_valid(precautions_json)), source_url TEXT NOT NULL, dataset_status TEXT NOT NULL, model_version TEXT NOT NULL);
+CREATE TABLE model_registry(version TEXT PRIMARY KEY, mode TEXT NOT NULL, dataset_status TEXT NOT NULL, metadata_json TEXT NOT NULL CHECK(json_valid(metadata_json)), loaded_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

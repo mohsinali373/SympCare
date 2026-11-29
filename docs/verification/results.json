@@ -1,0 +1,44 @@
+[
+  {
+    "name": "service-tests",
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 11.23
+  },
+  {
+    "name": "database-integrity",
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 6.0
+  },
+  {
+    "name": "python-compile",
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 0.22
+  },
+  {
+    "name": "dart-format",
+    "status": "passed",
+    "exit_code": 0,
+    "seconds": 0.72
+  },
+  {
+    "name": "http-tests",
+    "status": "failed",
+    "exit_code": 1,
+    "seconds": 2.2
+  },
+  {
+    "name": "flutter-analyze",
+    "status": "failed",
+    "exit_code": 3221225480,
+    "seconds": 5.67
+  },
+  {
+    "name": "flutter-tests",
+    "status": "failed",
+    "exit_code": 3221225480,
+    "seconds": 3.84
+  }
+]

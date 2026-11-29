@@ -1,0 +1,3 @@
+# Optional local surrogate explainer. Install into the project environment only.
+lime==0.2.0.1
+# On embedded Python, install setuptools/wheel first and use --no-build-isolation.

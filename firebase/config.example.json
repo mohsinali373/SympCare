@@ -1,0 +1,5 @@
+{
+  "project_id": "YOUR_AUTHORIZED_FIREBASE_PROJECT_ID",
+  "web_api_key": "YOUR_FIREBASE_WEB_API_KEY",
+  "credentials_file": "C:\\path-outside-project\\service-account.json"
+}

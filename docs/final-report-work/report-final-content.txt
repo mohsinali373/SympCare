@@ -1,0 +1,306 @@
+# 1|INTRODUCTION
+## 1.1 Introduction
+SympCare is a Flutter-based symptom-checking prototype developed for the NUML final year project on early disease risk assessment using explainable machine learning. It gives adults a structured way to enter symptoms, review what the software understood, and see which inputs contributed to a model result. This report describes the version we built for the local demonstration and the experiment we ran with the provisional dataset.
+## 1.2 Motivation
+A person can describe the same symptom in several ways. A search box can help locate a familiar term, but a checker also needs to show how the text was interpreted. SympCare therefore puts confirmation before scoring and keeps the reported symptoms with the result. When a reviewer reopens a report, the saved symptoms show exactly which entries were submitted for that assessment.
+## 1.3 Problem statement
+A symptom-checker interface can make a ranked result look more certain than its evidence supports. A system designed for this project must record the user's input, explain the model output, preserve a report for later review, and communicate the limits of the dataset and model.
+## 1.4 Goals and objectives
+O1. To design and develop an AI-powered mobile symptom checker application capable of analyzing user-reported symptoms for early disease risk assessment.
+O2. To implement explainable machine learning models that provide transparent and interpretable predictions, enhancing user trust and understanding.
+O3. To improve diagnostic accuracy and personalization by incorporating user-specific health data and contextual information into the prediction process.
+O4. To evaluate the performance and usability of the proposed system through experimental validation and user feedback.
+O5. To bridge the gap between AI-driven predictions and practical healthcare applications by creating a reliable, accessible, and user-friendly tool for early health risk detection.
+### Research questions
+RQ1. How can an AI-powered mobile application effectively assess early disease risk based on user-reported symptoms?
+RQ2. To what extent do explainable machine learning techniques improve transparency and user trust in symptom checker systems?
+RQ3. How can personalization of health data enhance the accuracy of disease risk predictions?
+RQ4. What is the comparative performance of the proposed system against existing symptom checker applications?
+RQ5. How usable and reliable is the proposed application for real-world healthcare support and early decision-making?
+## 1.5 Scope of the study
+The demonstration serves adults and uses five development classes: Allergy, Common Cold, GERD, Gastroenteritis and Migraine. It covers account management, symptom collection, assessment, explanations, guidance, history and PDF reports. Hospital connectivity, clinical deployment and validated personal risk estimates are outside the demonstrated scope.
+## 1.6 Process model
+We first built the route from symptom entry to a saved report. Once that worked, we added the dataset pipeline and explanations, then refined the screens and tested the workflow again.
+## 1.7 Nature of the project
+SympCare combines a cross-platform application, a Python web service, relational storage and supervised learning. Flutter web provides the current demonstration target. An Android release APK was built. Physical-device verification remains open.
+## 1.8 Organization of the report
+Chapter 2 reviews related work. Chapters 3 and 4 specify requirements and system models. Chapter 5 explains implementation. Chapter 6 reports validation and Chapter 7 summarizes outcomes and next work.
+# 2|BACKGROUND AND EXISTING WORK
+## 2.1 Introduction
+A symptom checker translates self-reported information into structured observations. Triage and condition ranking answer different questions. The former concerns urgency and the latter concerns how the inputs fit the model's known classes. Semigran et al. evaluated both tasks using standardized vignettes and reported variation across checkers [1]. Their study informed the decision to document what SympCare actually tests.
+## 2.2 Application domain concepts
+A symptom vector represents confirmed terms as binary features. A zero denotes an unselected feature in this system. It can reflect incomplete reporting. A class score summarizes the forest's output within the selected labels. The prototype has no healthy control class and the scores have no clinical calibration.
+Random Forest aggregates multiple decision trees [2]. Its structure is compatible with Tree SHAP, which assigns signed contributions to features relative to a model baseline [3]. LIME uses a locally fitted surrogate to approximate the classifier around an input [4]. Both explain model behavior. A contribution measures influence on a prediction and has no causal interpretation.
+## 2.3 Existing studies and systems
+Vignette audits provide a way to test ranking and urgency separately [1]. Model interpretation papers provide methods for explaining an individual prediction [3], [4]. The selected Kaggle dataset supplies development symptom patterns and supporting lookup tables [16]. It does not supply the independent clinical validation needed for patient-level performance claims.
+## 2.4 Comparison of approaches
+@TABLE|2.1|Comparison of related approaches
+Approach|Useful evidence|Relevance to SympCare
+Vignette audit [1]|Checks ranking and triage separately|Basis for a future external evaluation plan
+Tree SHAP [3]|Additive feature contributions|Primary explanation in assessment reports
+LIME [4]|Local surrogate feature effects|Optional comparison through the API
+Published vignette studies compared consumer tools and clinician responses under shared input conditions [5], [15]. Reviews found heterogeneous methods and variable ranking and triage performance [6]–[8]. Those results motivate the planned same-case comparison and cannot substitute for observations of SympCare.
+The RBF SVM represents a nonlinear margin classifier [9]. Logistic Regression provides a comparatively simple baseline for binary symptom indicators [10]. Varma and Simon explain the optimism that can arise when model selection and performance estimation reuse validation data [11]. Roberts et al. discuss how dependent observations can undermine ordinary random splits [12]. Their reasoning motivates an overlap audit of the symptom templates. Bangor et al. and Lewis provide the basis for reporting the adapted SUS questionnaire separately from explanation items [13], [14].
+## 2.5 Summary
+For SympCare, these studies led to two design choices: show the user which symptoms were recorded and test condition ranking separately from the urgency rules.
+# 3|REQUIREMENTS SPECIFICATION
+## 3.1 Introduction
+Requirements are drawn from the proposal and the supervisor's handwritten additions. Section 6 of the proposal technology stack lists Firebase / SQLite. SQLite is the implemented local database on the FastAPI host. Firebase remains a separately configurable cloud integration. The Flutter client communicates with the API and does not have a standalone offline database.
+## 3.2 Interface requirements
+### 3.2.1 Hardware interface requirements
+A development computer runs the API and a browser. Physical-device verification requires an Android phone and a reachable local API. The prototype uses ordinary touch or keyboard input and has no sensor dependency.
+### 3.2.2 Software interface requirements
+The Flutter client sends JSON requests to FastAPI. Account-scoped requests carry a bearer token. The report endpoint returns PDF bytes. Python, scikit-learn and SHAP provide model services. SQLite persists local records.
+## 3.3 Functional requirements
+@TABLE|3.1|Functional requirements and implementation
+ID|Requirement|Implemented mechanism
+FR1|Register, sign in and edit profile|Authentication and /me routes
+FR2|Select or describe symptoms|Search, chips and confirmed NLP matches
+FR3|Record context and consent|Duration, severity and consent validation
+FR4|Return an explained result|Rule handling, Random Forest and Tree SHAP
+FR5|Show supportive information|Diet, hydration and precaution library
+FR6|Review or remove assessments|Account-scoped history and deletion
+FR7|Export a saved assessment|Authenticated PDF endpoint and preview controls
+## 3.4 Use case model
+@FIG|3.1|Use case model of SympCare|Adult user > Register and sign in > Confirm symptoms > Review and submit > View result or urgency notice > Reopen or export report
+## 3.5 Use case descriptions
+### 3.5.1 Complete an assessment
+Precondition: the adult user has an active session. The user selects symptoms directly or confirms suggested matches, enters duration and severity, and provides consent. The API validates input and returns an assessment record. Missing consent or an invalid symptom produces a validation response.
+### 3.5.2 Retrieve or delete a report
+The signed-in user opens History and selects an owned assessment. The saved payload populates the report. The PDF action retrieves the same assessment through the report endpoint. A missing or non-owned report produces a not-found response.
+## 3.6 Non-functional requirements
+### 3.6.1 Performance
+The interface provides loading feedback and the backend limits the history query to 100 records. Formal latency and concurrent-load benchmarks remain pending.
+### 3.6.2 Reliability
+Versioned database migrations, constraints and transactions protect consistency. Persisted result snapshots allow historical reports to reopen after configuration changes.
+### 3.6.3 Security
+Password hashes and hashed session tokens are stored locally. Ownership checks guard reports. Production transport security, retention policy and operational security review are future deployment requirements.
+### 3.6.4 Usability and consistency
+Forms show explicit labels and errors. Adaptive navigation accommodates different widths. Research status, confirmed symptoms and explanation labels remain visible in the relevant flows.
+## 3.7 Resource requirements
+Development uses Flutter/Dart, Python, FastAPI, SQLite, scikit-learn, SHAP, an optional LIME package and a browser. Work packages include interface design, API and persistence, dataset preparation and verification.
+## 3.8 Database requirements
+The storage layer must retain users, sessions, symptom catalog entries, assessments and assessment-to-symptom links. Reports require an ownership key and a snapshot of results and context. Catalog data and content metadata support repeatable setup.
+## 3.9 Project feasibility
+### 3.9.1 Technical feasibility
+The local workflow can run using the supplied web build and local API. The Android APK has been built and awaits physical-device testing. Firebase requires authorized project configuration.
+### 3.9.2 Operational feasibility
+A reviewer can exercise the workflow with a fictional account using the instructions in Appendix III. A useful clinical workflow would need external evaluation and trained oversight.
+### 3.9.3 Legal and ethical feasibility
+Dataset provenance, reuse terms and permitted deployment require confirmation before wider distribution. Use fictional inputs for demonstration. Clinical safety, data protection and guidance approval require review before real-world use.
+## 3.10 Summary
+For the local demonstration, a reviewer should be able to confirm symptoms, submit them, read the explanation and reopen the saved report.
+# 4|SYSTEM MODELLING
+## 4.1 Introduction
+The system separates presentation, request handling, analysis and persistence. This separation keeps UI changes independent of model preparation and allows the report format to remain stable.
+## 4.2 System design
+@FIG|4.1|System architecture|Flutter interface > FastAPI JSON and PDF service > Assessment rules and model > SQLite report and catalog store
+The Flutter client handles navigation and temporary form state. The API validates input and enforces account ownership. The assessment engine applies demonstration rules, scores eligible inputs and prepares explanation data. SQLite stores the completed result and context snapshot.
+## 4.3 Design approach
+We mapped the screens from sign-in to the saved report. Flutter handles what the user sees and enters. FastAPI checks the request, calls the assessment engine and saves the result. The JSON contract allows us to test that exchange separately from the screens.
+## 4.4 Interface design
+### 4.4.1 High fidelity interface
+The implementation uses a light canvas, deep navy and teal accents, consistent input controls and adaptive navigation. Dashboard actions lead to the assessment workflow. Results place the symptom summary, explanation and PDF actions together. Guidance provides diet and precaution filters. Figure 4.2 records an implemented sign-in layout from project evidence.
+@IMG|4.2|Implemented Flutter sign-in layout
+## 4.5 Architecture views
+### 4.5.1 Logical view
+@FIG|4.3|Logical relationships between major modules|Workspace manages form state > API client sends requests > Assessment service prepares results > Storage provider persists reports
+### 4.5.2 Process view
+@FIG|4.4|Assessment process and decision paths|Confirm symptoms and consent > Validate request > Evaluate urgent rule > Urgent notice OR classifier and SHAP > Save result and open report
+The urgent branch skips classifier ranking. The standard branch serializes the model result and associated guidance. Either branch can produce a saved record.
+### 4.5.3 Development view
+@FIG|4.5|Development component view|mobile client > backend routes and storage > database migrations and seeds > dataset pipeline and model artifacts
+The source tree also contains Firebase integration code and supporting setup scripts. Dataset configuration and preprocessing are separate from the Flutter source.
+### 4.5.4 Physical view
+@FIG|4.6|Local demonstration deployment|Browser on development computer > Flutter web preview on port 8080 > FastAPI on loopback port 8000 > SQLite file on the same computer
+### 4.5.5 Scenario view
+The demonstration scenario starts with a fictional account, uses a reviewed set of symptoms and ends with a report reopened from History. It connects the interface, process, storage and deployment views.
+## 4.6 Entity relationship diagram
+@FIG|4.7|Entity relationships for assessment storage|USERS 1 to many SESSIONS;USERS 1 to many ASSESSMENTS;ASSESSMENTS 1 to many ASSESSMENT_SYMPTOMS;SYMPTOMS 1 to many ASSESSMENT_SYMPTOMS
+The join table connects assessments with canonical symptoms. Supporting entities store guidance, disease catalog and model metadata. The assessment record owns its result JSON and context snapshot.
+## 4.7 Summary
+The interface relies on API contracts and SQLite relationships to support report retrieval. Model data and reference content have their own versioned development artifacts.
+# 5|IMPLEMENTATION
+## 5.1 Introduction
+The implementation combines Flutter with a Python service. A compiled web build is installed in the Desktop project alongside the source, setup scripts and local database.
+## 5.2 Project modules
+### 5.2.1 Flutter interface
+The interface provides registration and sign-in, dashboard, a staged symptom form, results, History, Profile and Guidance. Large layouts use a navigation rail and compact layouts use bottom navigation. The client validates required inputs, displays request state and refreshes saved assessments after submission.
+### 5.2.2 Authentication and API
+FastAPI exposes routes for registration, login, logout, profile, symptom and disease catalogs, NLP, guidance and assessment reports. Passwords are protected with salted PBKDF2-HMAC-SHA256. Expiring bearer sessions identify the current user. Report retrieval and deletion use both the assessment identifier and current owner.
+### 5.2.3 Symptom normalization and NLP
+The free-text parser matches known terms and aliases with limited negation handling. The interface asks the user to confirm candidate terms. The API deduplicates canonical symptom identifiers before classification. The text parser has limited language and contextual coverage.
+### 5.2.4 Data preparation
+The four development CSVs hold symptom patterns, descriptions, precautions and severity metadata [16]. Preprocessing trims and normalizes symptom identifiers, resolves aliases, filters configured labels, builds binary feature vectors and removes exact duplicates before stratified splitting.
+@TABLE|5.1|Development dataset and preprocessing counts
+Measure|Recorded value
+Source rows and labels|4,920 rows and 41 labels
+Rows within selected five-class scope|600
+Duplicate symptom patterns removed within scope|564
+Unique patterns and binary features|36 patterns and 33 features
+Stratified training and test split|27 training and 9 test patterns
+### 5.2.5 Random Forest and explanation
+The provisional configuration sets 200 trees, maximum depth 12 and seed 42. A manifest records source hashes, features and model version. Tree SHAP explains the leading output as signed feature contributions. The Flutter results screen opens LIME factors with signed bars. Eligible PDF exports include Tree SHAP and LIME contributions. LIME requires a matching active provisional model.
+Age, gender and history are stored as context. The classifier takes symptom features only. Duration and severity are recorded and can inform demonstration rules. The UI and PDF present uncalibrated model scores. High indicates the urgent symptom rule, Medium indicates severity at least 4/5 or duration at least seven days, and Low indicates neither threshold. These demonstration categories have no clinical validation. Age, gender and history do not change the rule indicator or classifier. The available dataset provides no labelled context for estimating a personalization effect.
+### 5.2.6 Guidance and PDF
+The guidance library groups general diet, hydration and precaution material by symptom topic and displays review status. Dataset precaution content has its own unreviewed status. The report endpoint generates a PDF from the owned saved assessment. The Flutter client offers preview, print and export, with a bundled web PDF renderer.
+### 5.2.7 SQLite and optional Firebase
+Four migrations build and extend the local schema. Foreign keys protect links and transactions save report rows with their symptom associations. The Firebase provider and starter rules are available for configuration. Live cloud sign-off requires a configured project.
+## 5.3 Hardware module details
+No dedicated hardware module is part of the prototype. Native testing requires an Android SDK and device or emulator.
+## 5.4 Summary
+A completed check-in saves the confirmed symptoms, the result and its explanation together. Changes to the development dataset can be made in the configuration without changing that report flow.
+# 6|RESULTS TESTING ANALYSIS AND VALIDATION
+## 6.1 Experimental design
+The provisional five-class app scope contains 36 unique patterns and the separate 41-label experiment contains 304. Exact normalized symptom-set duplicates were removed before splitting. Each model used identical stratified folds. The symptom vectorizer was fitted within each training fold. The reports present the mean and population standard deviation across folds. The repeated design uses five repeats of five folds.
+## 6.2 Five-class scope
+@TABLE|6.1|Clean cross-validation for Five-class scope
+Design and model|Accuracy / Macro precision|Macro recall / Macro F1
+5-fold RF|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5-fold SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5-fold LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5×5 RF|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5×5 SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5×5 LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+Figure 6.1 shows the Random Forest confusion matrix pooled across repeated held-out folds.
+@ASSET|6.1|Random Forest repeated CV confusion matrix for Five-class scope|outputs/evaluation_2a/app_5_classes/repeated_random_forest_confusion.png
+## 6.3 Full 41-label scope
+@TABLE|6.2|Clean cross-validation for Full 41-label scope
+Design and model|Accuracy / Macro precision|Macro recall / Macro F1
+5-fold RF|0.997 ± 0.007 / 0.993 ± 0.015|0.995 ± 0.010 / 0.993 ± 0.013
+5-fold SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5-fold LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5×5 RF|0.999 ± 0.005 / 0.997 ± 0.010|0.998 ± 0.007 / 0.997 ± 0.009
+5×5 SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+5×5 LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000 / 1.000 ± 0.000
+Figure 6.2 shows the Random Forest confusion matrix pooled across repeated held-out folds.
+@ASSET|6.2|Random Forest repeated CV confusion matrix for Full 41-label scope|outputs/evaluation_2a/full_41_labels/repeated_random_forest_confusion.png
+## 6.4 Robustness to symptom changes
+Five seeds were used per held-out fold. Symptoms were removed by rounding the target fraction to the nearest whole count, with halves rounded up. Added symptoms were absent from the test pattern and from the true class training vocabulary. The reported standard deviation is across 25 fold-seed runs. Added terms are simulated noise and their clinical relationships were not established.
+@TABLE|6.3|Robustness for the five-class scope
+Perturbation and model|Accuracy / Macro F1|Top-3 accuracy
+drop 25 RF|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+drop 50 RF|0.911 ± 0.088 / 0.883 ± 0.120|1.000 ± 0.000
+add 1 RF|0.989 ± 0.039 / 0.979 ± 0.072|1.000 ± 0.000
+add 2 RF|0.994 ± 0.028 / 0.989 ± 0.052|1.000 ± 0.000
+drop 25 SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+drop 50 SVM|0.900 ± 0.108 / 0.873 ± 0.135|1.000 ± 0.000
+add 1 SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+add 2 SVM|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+drop 25 LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+drop 50 LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+add 1 LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+add 2 LR|1.000 ± 0.000 / 1.000 ± 0.000|1.000 ± 0.000
+@TABLE|6.4|Robustness for the 41-label scope
+Perturbation and model|Accuracy / Macro F1|Top-3 accuracy
+drop 25 RF|0.978 ± 0.018 / 0.973 ± 0.026|1.000 ± 0.000
+drop 50 RF|0.898 ± 0.031 / 0.874 ± 0.041|0.982 ± 0.016
+add 1 RF|0.932 ± 0.033 / 0.884 ± 0.049|0.999 ± 0.005
+add 2 RF|0.897 ± 0.028 / 0.828 ± 0.038|0.996 ± 0.007
+drop 25 SVM|0.975 ± 0.016 / 0.977 ± 0.016|1.000 ± 0.000
+drop 50 SVM|0.684 ± 0.064 / 0.663 ± 0.062|0.903 ± 0.031
+add 1 SVM|0.999 ± 0.003 / 0.999 ± 0.003|1.000 ± 0.000
+add 2 SVM|0.998 ± 0.005 / 0.996 ± 0.010|1.000 ± 0.000
+drop 25 LR|0.985 ± 0.014 / 0.985 ± 0.015|1.000 ± 0.000
+drop 50 LR|0.894 ± 0.047 / 0.878 ± 0.057|0.996 ± 0.008
+add 1 LR|0.999 ± 0.003 / 0.999 ± 0.003|1.000 ± 0.000
+add 2 LR|0.999 ± 0.004 / 0.998 ± 0.008|1.000 ± 0.000
+## 6.5 Overlap audit and interpretation
+Clean CV approached 1.00 after exact duplicate removal. Connecting same-label patterns at Jaccard overlap of at least 0.75 yielded one connected group per class in both scopes. Leaving out an entire connected group therefore removed its class from training, making closed-set grouped holdout infeasible. These results support the interpretation that ordinary folds can contain closely related template variants. In the 41-label experiment, removing about half the symptoms reduced mean accuracy to 0.898 for RF, 0.684 for SVM and 0.894 for LR. Adding two symptoms reduced RF macro F1 to 0.828. Top-3 is weakly discriminating for five classes. These findings concern the provisional dataset and do not establish performance on new patients. Random Forest was retained because Tree SHAP fits its structure. Logistic Regression remained competitive in both experiments.
+## 6.6 Software verification
+@APKRESULT
+## 6.7 Usability survey protocol
+Recruit 15 to 30 consenting testers to complete a fictional check-in, confirm symptoms, inspect SHAP and LIME, reopen history and use the PDF. Score the ten adapted SUS items by subtracting one from odd-item responses and subtracting even-item responses from five. Sum and multiply by 2.5. Report sample SD, raw item means and counts. Score the four additional items separately for explanation clarity, trust, confirmation and PDF usefulness. Exclude Not tested from each relevant item denominator.
+[TO BE FILLED AFTER DATA COLLECTION: SUS n=____, mean=____, SD=____, item means=____, explanation item means and denominators=____.]
+## 6.8 Same-case checker comparison protocol
+Use the ten fictional benchmark cases, two per supported condition, with SympCare and two or three existing checkers. Record version, raw ranked conditions, raw urgency and unsupported inputs. Score top-1 and top-3 against the scenario label among ranked results. Report coverage and eligible denominators. Map urgency consistently and compare it with the demonstration rule reference, which has no clinical ground-truth status.
+[TO BE FILLED AFTER DATA COLLECTION: checker versions, ranking coverage, top-1 and top-3 matches, urgency agreement and denominators.]
+## 6.9 Android phone test protocol
+Record phone model, Android version, APK hash and date. On the same private network, connect to the LAN backend and use a fictional account. Check installation, registration and sign-in, symptom confirmation, assessment, SHAP and LIME, history, PDF preview and export, and sign-out. Record Pass, Fail or Blocked per action, with observations and screenshots containing fictional data.
+[TO BE FILLED AFTER DEVICE TESTING: phone model, Android version, test log and screenshots.]
+## 6.10 Summary
+The software and dataset evaluations provide internal evidence. Device use, usability responses and cross-checker observations require separate data collection.
+# 7|CONCLUSION AND FUTURE WORK
+## 7.1 Introduction
+The project set out to connect symptom entry with explainable classification and report retrieval. The current prototype demonstrates these capabilities using Flutter, FastAPI, SQLite and a provisional Random Forest experiment.
+## 7.2 Objective review and future work
+@TABLE|7.1|Proposal alignment and outstanding validation
+Objective|Current evidence|Limitations
+O1 Mobile symptom assessment|Flutter web interface and Android release APK with confirmed symptom submission|Physical-device test pending
+O2 Explainable ML|Tree SHAP and LIME in results and eligible PDFs|Understanding and trust survey pending
+O3 Personalization|Documented severity and duration rule layer|No labelled context data for accuracy evaluation
+O4 Performance and usability|Clean CV and robustness experiments|Internal evidence only and participant responses pending
+O5 Practical health support|Adaptive screens, history, PDF and sourced guidance|Phone testing, clinical review and comparative results pending
+Priority one is to agree on dataset provenance, disease scope and an external evaluation protocol with the supervisor. This includes an out-of-scope input strategy, an appropriate comparison baseline and a plan to measure calibration and error by class.
+Priority two is to exercise the latest build across browser and Android. Record device, viewport and test results for sign-in, symptom confirmation, report preview, export and History. These records would let the supervisor repeat the same checks on another device.
+Priority three is to review guidance and urgency logic with suitable domain expertise, then assess account security, retention and cloud access controls before any external deployment.
+## 7.3 Summary
+The main deliverable is a local workflow that takes a confirmed symptom list and returns an explained, saved report. The provisional experiment shows how that workflow uses a classifier. Independent model testing and native-device checks are the next steps.
+# A|APPENDIX I PROJECT EVIDENCE
+## A.1 Reproducibility artifacts
+@TABLE|A.1|Project evidence locations
+Artifact|Location within the project
+Model configuration|dataset/config.json
+Preprocessing counts and hashes|dataset/processed/inspection.json
+Model manifest and evaluation|ml/artifacts/provisional/
+API contract|docs/openapi.json
+SQLite migrations|database/migrations/
+Flutter tests|mobile/test/
+Sample report|docs/sample-assessment.pdf
+The model identifier in the examined artifact is rf-kaggle-provisional-2a55f2c8975f. Its manifest identifies the feature order and hashes of the four source CSVs.
+# B|APPENDIX II DATA DICTIONARY
+@TABLE|B.1|Core SQLite entities
+Entity|Purpose and main fields
+users|Account ID, email, password hash and profile context
+sessions|Token hash, user ID and expiry
+symptoms|Canonical ID, label, aliases and metadata
+assessments|Owner, date, duration, severity and JSON snapshots
+assessment_symptoms|Assessment ID and symptom ID composite key
+guidance|Topic, diet and precaution content, source and review status
+schema_migrations|Applied migration identifiers
+# C|APPENDIX III USER MANUAL
+## C.1 Launch and sign in
+Open the SympCare Desktop folder and run Launch-All.cmd. Open http://127.0.0.1:8080. Create a fictional demonstration account and sign in. FastAPI documentation is available at http://127.0.0.1:8000/docs.
+## C.2 Complete a check-in
+Choose Start a check-in. Search the catalog or use the free-text matching option. Review and confirm the symptoms, enter duration and severity, and provide consent before submission. Read the results and explanation alongside the displayed research status.
+## C.3 Review or export a report
+Open History and select a saved assessment. Use the report actions to preview or export PDF. Use Guidance to browse source-labelled diet, hydration and precaution topics. Sign out after the demonstration.
+# D|APPENDIX IV PROPOSAL REFERENCE AUDIT
+VERIFY entries refer to proposal bibliography records not independently confirmed as matched author, title and identifier. These entries are excluded from the literature review.
+VERIFY — proposal bibliography entry 1
+VERIFY — proposal bibliography entry 2
+VERIFY — proposal bibliography entry 3
+VERIFY — proposal bibliography entry 4
+VERIFY — proposal bibliography entry 5
+VERIFY — proposal bibliography entry 6
+VERIFY — proposal bibliography entry 7
+VERIFY — proposal bibliography entry 8
+VERIFY — proposal bibliography entry 9
+VERIFY — proposal bibliography entry 10
+VERIFY — proposal bibliography entry 11
+VERIFY — proposal bibliography entry 12
+VERIFY — proposal bibliography entry 13
+VERIFY — proposal bibliography entry 14
+VERIFY — proposal bibliography entry 15
+VERIFY — proposal bibliography entry 16
+VERIFY — proposal bibliography entry 17
+VERIFY — proposal bibliography entry 18
+VERIFY — proposal bibliography entry 19
+VERIFY — proposal bibliography entry 20
+# R|REFERENCES
+[1] H. L. Semigran et al., “Evaluation of symptom checkers for self diagnosis and triage,” BMJ, 2015. doi: 10.1136/bmj.h3480.
+[2] L. Breiman, “Random Forests,” Machine Learning, 2001. doi: 10.1023/A:1010933404324.
+[3] S. M. Lundberg et al., “From local explanations to global understanding with explainable AI for trees,” Nature Machine Intelligence, 2020. doi: 10.1038/s42256-019-0138-9.
+[4] M. T. Ribeiro, S. Singh, and C. Guestrin, “Why Should I Trust You? Explaining the Predictions of Any Classifier,” ACM SIGKDD, 2016. doi: 10.1145/2939672.2939778.
+[5] S. Gilbert et al., “How accurate are digital symptom assessment apps for suggesting conditions and urgency advice? A clinical vignettes comparison to GPs,” BMJ Open, 2020. doi: 10.1136/bmjopen-2020-040269.
+[6] D. Chambers et al., “Digital and online symptom checkers and health assessment/triage services for urgent health problems: systematic review,” BMJ Open, 2019. doi: 10.1136/bmjopen-2018-027743.
+[7] W. Wallace et al., “The diagnostic and triage accuracy of digital and online symptom checker tools: a systematic review,” npj Digital Medicine, 2022. doi: 10.1038/s41746-022-00667-w.
+[8] E. Riboli-Sasco et al., “Triage and Diagnostic Accuracy of Online Symptom Checkers: Systematic Review,” Journal of Medical Internet Research, 2023. doi: 10.2196/43803.
+[9] C. Cortes and V. Vapnik, “Support-vector networks,” Machine Learning, 1995. doi: 10.1007/BF00994018.
+[10] D. R. Cox, “The Regression Analysis of Binary Sequences,” Journal of the Royal Statistical Society Series B, 1958. doi: 10.1111/j.2517-6161.1958.tb00292.x.
+[11] S. Varma and R. Simon, “Bias in error estimation when using cross-validation for model selection,” BMC Bioinformatics, 2006. doi: 10.1186/1471-2105-7-91.
+[12] D. R. Roberts et al., “Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure,” Ecography, 2017. doi: 10.1111/ecog.02881.
+[13] A. Bangor, P. T. Kortum, and J. T. Miller, “An Empirical Evaluation of the System Usability Scale,” International Journal of Human–Computer Interaction, 2008. doi: 10.1080/10447310802205776.
+[14] J. R. Lewis, “The System Usability Scale: Past, Present, and Future,” International Journal of Human–Computer Interaction, 2018. doi: 10.1080/10447318.2018.1455307.
+[15] H. L. Semigran et al., “Comparison of Physician and Computer Diagnostic Accuracy,” JAMA Internal Medicine, 2016. doi: 10.1001/jamainternmed.2016.6001.
+[16] itachi9604, “Disease Symptom Description Dataset,” Kaggle. https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset

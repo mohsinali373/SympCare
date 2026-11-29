@@ -1,0 +1,9 @@
+Integrity: ok
+Foreign key issues: 0
+users 0
+symptoms 10
+assessments 0
+assessment_symptoms 0
+guidance 3
+diseases 0
+model_registry 0

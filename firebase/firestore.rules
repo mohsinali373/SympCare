@@ -1,0 +1,8 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cloud deployment is intentionally closed until Firebase Auth + API integration
+    // and server-side validation are configured. Admin SDK bypasses these rules.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

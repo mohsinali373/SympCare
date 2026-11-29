@@ -1,0 +1,163 @@
+{
+  "summary": [
+    {
+      "model": "RF",
+      "scenario": "drop_25",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "RF",
+      "scenario": "drop_50",
+      "runs": 25,
+      "accuracy_mean": 0.9107142857142857,
+      "accuracy_sd": 0.08820777882306051,
+      "macro_f1_mean": 0.8826666666666668,
+      "macro_f1_sd": 0.1200444362170387,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "RF",
+      "scenario": "add_1",
+      "runs": 25,
+      "accuracy_mean": 0.9885714285714287,
+      "accuracy_sd": 0.0387561713321444,
+      "macro_f1_mean": 0.9786666666666668,
+      "macro_f1_sd": 0.0723448531533362,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "RF",
+      "scenario": "add_2",
+      "runs": 25,
+      "accuracy_mean": 0.9942857142857143,
+      "accuracy_sd": 0.027994168488950616,
+      "macro_f1_mean": 0.9893333333333334,
+      "macro_f1_sd": 0.05225578117937448,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "SVM",
+      "scenario": "drop_25",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "SVM",
+      "scenario": "drop_50",
+      "runs": 25,
+      "accuracy_mean": 0.9000000000000001,
+      "accuracy_sd": 0.10820898148245084,
+      "macro_f1_mean": 0.8733333333333334,
+      "macro_f1_sd": 0.13498971154211062,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "SVM",
+      "scenario": "add_1",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "SVM",
+      "scenario": "add_2",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "LR",
+      "scenario": "drop_25",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "LR",
+      "scenario": "drop_50",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "LR",
+      "scenario": "add_1",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    },
+    {
+      "model": "LR",
+      "scenario": "add_2",
+      "runs": 25,
+      "accuracy_mean": 1.0,
+      "accuracy_sd": 0.0,
+      "macro_f1_mean": 1.0,
+      "macro_f1_sd": 0.0,
+      "top_3_mean": 1.0,
+      "top_3_sd": 0.0
+    }
+  ],
+  "grouping": {
+    "jaccard_threshold": 0.75,
+    "grouping": "same disease connected components",
+    "groups_per_label": {
+      "Allergy": 1,
+      "Common Cold": 1,
+      "GERD": 1,
+      "Gastroenteritis": 1,
+      "Migraine": 1
+    },
+    "labels_with_one_group": [
+      "Allergy",
+      "Common Cold",
+      "GERD",
+      "Gastroenteritis",
+      "Migraine"
+    ],
+    "total_groups": 5
+  },
+  "seeds": [
+    11,
+    23,
+    37,
+    53,
+    71
+  ],
+  "noise": "Drawn without replacement from the dataset vocabulary excluding the current pattern and symptoms observed in training for its true class. Semantic unrelatedness is not assumed. Drop rounds half up and can yield an empty input."
+}

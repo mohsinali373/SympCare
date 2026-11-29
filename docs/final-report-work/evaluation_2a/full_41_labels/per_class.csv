@@ -1,0 +1,247 @@
+protocol,model,label,precision,recall,f1,support
+stratified,random_forest,(vertigo) Paroymsal  Positional Vertigo,1.0,1.0,1.0,7
+stratified,random_forest,AIDS,1.0,1.0,1.0,5
+stratified,random_forest,Acne,1.0,1.0,1.0,5
+stratified,random_forest,Alcoholic hepatitis,1.0,1.0,1.0,8
+stratified,random_forest,Allergy,1.0,1.0,1.0,5
+stratified,random_forest,Arthritis,1.0,1.0,1.0,6
+stratified,random_forest,Bronchial Asthma,1.0,1.0,1.0,7
+stratified,random_forest,Cervical spondylosis,1.0,1.0,1.0,6
+stratified,random_forest,Chicken pox,1.0,1.0,1.0,10
+stratified,random_forest,Chronic cholestasis,1.0,1.0,1.0,8
+stratified,random_forest,Common Cold,1.0,1.0,1.0,9
+stratified,random_forest,Dengue,1.0,1.0,1.0,10
+stratified,random_forest,Diabetes,1.0,1.0,1.0,9
+stratified,random_forest,Dimorphic hemmorhoids(piles),1.0,1.0,1.0,6
+stratified,random_forest,Drug Reaction,1.0,1.0,1.0,6
+stratified,random_forest,Fungal infection,1.0,1.0,1.0,5
+stratified,random_forest,GERD,1.0,1.0,1.0,7
+stratified,random_forest,Gastroenteritis,1.0,1.0,1.0,5
+stratified,random_forest,Heart attack,1.0,1.0,1.0,5
+stratified,random_forest,Hepatitis B,1.0,1.0,1.0,9
+stratified,random_forest,Hepatitis C,1.0,1.0,1.0,7
+stratified,random_forest,Hepatitis D,1.0,1.0,1.0,10
+stratified,random_forest,Hepatitis E,1.0,1.0,1.0,9
+stratified,random_forest,Hypertension,0.8571428571428571,1.0,0.9230769230769231,6
+stratified,random_forest,Hyperthyroidism,1.0,1.0,1.0,9
+stratified,random_forest,Hypoglycemia,1.0,1.0,1.0,9
+stratified,random_forest,Hypothyroidism,1.0,1.0,1.0,8
+stratified,random_forest,Impetigo,1.0,1.0,1.0,6
+stratified,random_forest,Jaundice,1.0,1.0,1.0,9
+stratified,random_forest,Malaria,1.0,1.0,1.0,8
+stratified,random_forest,Migraine,1.0,1.0,1.0,10
+stratified,random_forest,Osteoarthristis,1.0,1.0,1.0,7
+stratified,random_forest,Paralysis (brain hemorrhage),1.0,0.8,0.8888888888888888,5
+stratified,random_forest,Peptic ulcer diseae,1.0,1.0,1.0,7
+stratified,random_forest,Pneumonia,1.0,1.0,1.0,9
+stratified,random_forest,Psoriasis,1.0,1.0,1.0,7
+stratified,random_forest,Tuberculosis,1.0,1.0,1.0,9
+stratified,random_forest,Typhoid,1.0,1.0,1.0,9
+stratified,random_forest,Urinary tract infection,1.0,1.0,1.0,5
+stratified,random_forest,Varicose veins,1.0,1.0,1.0,8
+stratified,random_forest,hepatitis A,1.0,1.0,1.0,9
+stratified,svm,(vertigo) Paroymsal  Positional Vertigo,1.0,1.0,1.0,7
+stratified,svm,AIDS,1.0,1.0,1.0,5
+stratified,svm,Acne,1.0,1.0,1.0,5
+stratified,svm,Alcoholic hepatitis,1.0,1.0,1.0,8
+stratified,svm,Allergy,1.0,1.0,1.0,5
+stratified,svm,Arthritis,1.0,1.0,1.0,6
+stratified,svm,Bronchial Asthma,1.0,1.0,1.0,7
+stratified,svm,Cervical spondylosis,1.0,1.0,1.0,6
+stratified,svm,Chicken pox,1.0,1.0,1.0,10
+stratified,svm,Chronic cholestasis,1.0,1.0,1.0,8
+stratified,svm,Common Cold,1.0,1.0,1.0,9
+stratified,svm,Dengue,1.0,1.0,1.0,10
+stratified,svm,Diabetes,1.0,1.0,1.0,9
+stratified,svm,Dimorphic hemmorhoids(piles),1.0,1.0,1.0,6
+stratified,svm,Drug Reaction,1.0,1.0,1.0,6
+stratified,svm,Fungal infection,1.0,1.0,1.0,5
+stratified,svm,GERD,1.0,1.0,1.0,7
+stratified,svm,Gastroenteritis,1.0,1.0,1.0,5
+stratified,svm,Heart attack,1.0,1.0,1.0,5
+stratified,svm,Hepatitis B,1.0,1.0,1.0,9
+stratified,svm,Hepatitis C,1.0,1.0,1.0,7
+stratified,svm,Hepatitis D,1.0,1.0,1.0,10
+stratified,svm,Hepatitis E,1.0,1.0,1.0,9
+stratified,svm,Hypertension,1.0,1.0,1.0,6
+stratified,svm,Hyperthyroidism,1.0,1.0,1.0,9
+stratified,svm,Hypoglycemia,1.0,1.0,1.0,9
+stratified,svm,Hypothyroidism,1.0,1.0,1.0,8
+stratified,svm,Impetigo,1.0,1.0,1.0,6
+stratified,svm,Jaundice,1.0,1.0,1.0,9
+stratified,svm,Malaria,1.0,1.0,1.0,8
+stratified,svm,Migraine,1.0,1.0,1.0,10
+stratified,svm,Osteoarthristis,1.0,1.0,1.0,7
+stratified,svm,Paralysis (brain hemorrhage),1.0,1.0,1.0,5
+stratified,svm,Peptic ulcer diseae,1.0,1.0,1.0,7
+stratified,svm,Pneumonia,1.0,1.0,1.0,9
+stratified,svm,Psoriasis,1.0,1.0,1.0,7
+stratified,svm,Tuberculosis,1.0,1.0,1.0,9
+stratified,svm,Typhoid,1.0,1.0,1.0,9
+stratified,svm,Urinary tract infection,1.0,1.0,1.0,5
+stratified,svm,Varicose veins,1.0,1.0,1.0,8
+stratified,svm,hepatitis A,1.0,1.0,1.0,9
+stratified,logistic_regression,(vertigo) Paroymsal  Positional Vertigo,1.0,1.0,1.0,7
+stratified,logistic_regression,AIDS,1.0,1.0,1.0,5
+stratified,logistic_regression,Acne,1.0,1.0,1.0,5
+stratified,logistic_regression,Alcoholic hepatitis,1.0,1.0,1.0,8
+stratified,logistic_regression,Allergy,1.0,1.0,1.0,5
+stratified,logistic_regression,Arthritis,1.0,1.0,1.0,6
+stratified,logistic_regression,Bronchial Asthma,1.0,1.0,1.0,7
+stratified,logistic_regression,Cervical spondylosis,1.0,1.0,1.0,6
+stratified,logistic_regression,Chicken pox,1.0,1.0,1.0,10
+stratified,logistic_regression,Chronic cholestasis,1.0,1.0,1.0,8
+stratified,logistic_regression,Common Cold,1.0,1.0,1.0,9
+stratified,logistic_regression,Dengue,1.0,1.0,1.0,10
+stratified,logistic_regression,Diabetes,1.0,1.0,1.0,9
+stratified,logistic_regression,Dimorphic hemmorhoids(piles),1.0,1.0,1.0,6
+stratified,logistic_regression,Drug Reaction,1.0,1.0,1.0,6
+stratified,logistic_regression,Fungal infection,1.0,1.0,1.0,5
+stratified,logistic_regression,GERD,1.0,1.0,1.0,7
+stratified,logistic_regression,Gastroenteritis,1.0,1.0,1.0,5
+stratified,logistic_regression,Heart attack,1.0,1.0,1.0,5
+stratified,logistic_regression,Hepatitis B,1.0,1.0,1.0,9
+stratified,logistic_regression,Hepatitis C,1.0,1.0,1.0,7
+stratified,logistic_regression,Hepatitis D,1.0,1.0,1.0,10
+stratified,logistic_regression,Hepatitis E,1.0,1.0,1.0,9
+stratified,logistic_regression,Hypertension,1.0,1.0,1.0,6
+stratified,logistic_regression,Hyperthyroidism,1.0,1.0,1.0,9
+stratified,logistic_regression,Hypoglycemia,1.0,1.0,1.0,9
+stratified,logistic_regression,Hypothyroidism,1.0,1.0,1.0,8
+stratified,logistic_regression,Impetigo,1.0,1.0,1.0,6
+stratified,logistic_regression,Jaundice,1.0,1.0,1.0,9
+stratified,logistic_regression,Malaria,1.0,1.0,1.0,8
+stratified,logistic_regression,Migraine,1.0,1.0,1.0,10
+stratified,logistic_regression,Osteoarthristis,1.0,1.0,1.0,7
+stratified,logistic_regression,Paralysis (brain hemorrhage),1.0,1.0,1.0,5
+stratified,logistic_regression,Peptic ulcer diseae,1.0,1.0,1.0,7
+stratified,logistic_regression,Pneumonia,1.0,1.0,1.0,9
+stratified,logistic_regression,Psoriasis,1.0,1.0,1.0,7
+stratified,logistic_regression,Tuberculosis,1.0,1.0,1.0,9
+stratified,logistic_regression,Typhoid,1.0,1.0,1.0,9
+stratified,logistic_regression,Urinary tract infection,1.0,1.0,1.0,5
+stratified,logistic_regression,Varicose veins,1.0,1.0,1.0,8
+stratified,logistic_regression,hepatitis A,1.0,1.0,1.0,9
+repeated,random_forest,(vertigo) Paroymsal  Positional Vertigo,0.9722222222222222,1.0,0.9859154929577465,35
+repeated,random_forest,AIDS,1.0,1.0,1.0,25
+repeated,random_forest,Acne,1.0,1.0,1.0,25
+repeated,random_forest,Alcoholic hepatitis,1.0,1.0,1.0,40
+repeated,random_forest,Allergy,1.0,1.0,1.0,25
+repeated,random_forest,Arthritis,1.0,1.0,1.0,30
+repeated,random_forest,Bronchial Asthma,1.0,1.0,1.0,35
+repeated,random_forest,Cervical spondylosis,1.0,1.0,1.0,30
+repeated,random_forest,Chicken pox,1.0,1.0,1.0,50
+repeated,random_forest,Chronic cholestasis,1.0,1.0,1.0,40
+repeated,random_forest,Common Cold,1.0,1.0,1.0,45
+repeated,random_forest,Dengue,1.0,1.0,1.0,50
+repeated,random_forest,Diabetes,1.0,1.0,1.0,45
+repeated,random_forest,Dimorphic hemmorhoids(piles),1.0,1.0,1.0,30
+repeated,random_forest,Drug Reaction,1.0,1.0,1.0,30
+repeated,random_forest,Fungal infection,1.0,1.0,1.0,25
+repeated,random_forest,GERD,1.0,1.0,1.0,35
+repeated,random_forest,Gastroenteritis,1.0,1.0,1.0,25
+repeated,random_forest,Heart attack,1.0,1.0,1.0,25
+repeated,random_forest,Hepatitis B,1.0,1.0,1.0,45
+repeated,random_forest,Hepatitis C,1.0,1.0,1.0,35
+repeated,random_forest,Hepatitis D,1.0,1.0,1.0,50
+repeated,random_forest,Hepatitis E,1.0,1.0,1.0,45
+repeated,random_forest,Hypertension,0.967741935483871,1.0,0.9836065573770492,30
+repeated,random_forest,Hyperthyroidism,1.0,1.0,1.0,45
+repeated,random_forest,Hypoglycemia,1.0,1.0,1.0,45
+repeated,random_forest,Hypothyroidism,1.0,1.0,1.0,40
+repeated,random_forest,Impetigo,1.0,1.0,1.0,30
+repeated,random_forest,Jaundice,1.0,1.0,1.0,45
+repeated,random_forest,Malaria,1.0,1.0,1.0,40
+repeated,random_forest,Migraine,1.0,1.0,1.0,50
+repeated,random_forest,Osteoarthristis,1.0,1.0,1.0,35
+repeated,random_forest,Paralysis (brain hemorrhage),1.0,0.92,0.9583333333333334,25
+repeated,random_forest,Peptic ulcer diseae,1.0,1.0,1.0,35
+repeated,random_forest,Pneumonia,1.0,1.0,1.0,45
+repeated,random_forest,Psoriasis,1.0,1.0,1.0,35
+repeated,random_forest,Tuberculosis,1.0,1.0,1.0,45
+repeated,random_forest,Typhoid,1.0,1.0,1.0,45
+repeated,random_forest,Urinary tract infection,1.0,1.0,1.0,25
+repeated,random_forest,Varicose veins,1.0,1.0,1.0,40
+repeated,random_forest,hepatitis A,1.0,1.0,1.0,45
+repeated,svm,(vertigo) Paroymsal  Positional Vertigo,1.0,1.0,1.0,35
+repeated,svm,AIDS,1.0,1.0,1.0,25
+repeated,svm,Acne,1.0,1.0,1.0,25
+repeated,svm,Alcoholic hepatitis,1.0,1.0,1.0,40
+repeated,svm,Allergy,1.0,1.0,1.0,25
+repeated,svm,Arthritis,1.0,1.0,1.0,30
+repeated,svm,Bronchial Asthma,1.0,1.0,1.0,35
+repeated,svm,Cervical spondylosis,1.0,1.0,1.0,30
+repeated,svm,Chicken pox,1.0,1.0,1.0,50
+repeated,svm,Chronic cholestasis,1.0,1.0,1.0,40
+repeated,svm,Common Cold,1.0,1.0,1.0,45
+repeated,svm,Dengue,1.0,1.0,1.0,50
+repeated,svm,Diabetes,1.0,1.0,1.0,45
+repeated,svm,Dimorphic hemmorhoids(piles),1.0,1.0,1.0,30
+repeated,svm,Drug Reaction,1.0,1.0,1.0,30
+repeated,svm,Fungal infection,1.0,1.0,1.0,25
+repeated,svm,GERD,1.0,1.0,1.0,35
+repeated,svm,Gastroenteritis,1.0,1.0,1.0,25
+repeated,svm,Heart attack,1.0,1.0,1.0,25
+repeated,svm,Hepatitis B,1.0,1.0,1.0,45
+repeated,svm,Hepatitis C,1.0,1.0,1.0,35
+repeated,svm,Hepatitis D,1.0,1.0,1.0,50
+repeated,svm,Hepatitis E,1.0,1.0,1.0,45
+repeated,svm,Hypertension,1.0,1.0,1.0,30
+repeated,svm,Hyperthyroidism,1.0,1.0,1.0,45
+repeated,svm,Hypoglycemia,1.0,1.0,1.0,45
+repeated,svm,Hypothyroidism,1.0,1.0,1.0,40
+repeated,svm,Impetigo,1.0,1.0,1.0,30
+repeated,svm,Jaundice,1.0,1.0,1.0,45
+repeated,svm,Malaria,1.0,1.0,1.0,40
+repeated,svm,Migraine,1.0,1.0,1.0,50
+repeated,svm,Osteoarthristis,1.0,1.0,1.0,35
+repeated,svm,Paralysis (brain hemorrhage),1.0,1.0,1.0,25
+repeated,svm,Peptic ulcer diseae,1.0,1.0,1.0,35
+repeated,svm,Pneumonia,1.0,1.0,1.0,45
+repeated,svm,Psoriasis,1.0,1.0,1.0,35
+repeated,svm,Tuberculosis,1.0,1.0,1.0,45
+repeated,svm,Typhoid,1.0,1.0,1.0,45
+repeated,svm,Urinary tract infection,1.0,1.0,1.0,25
+repeated,svm,Varicose veins,1.0,1.0,1.0,40
+repeated,svm,hepatitis A,1.0,1.0,1.0,45
+repeated,logistic_regression,(vertigo) Paroymsal  Positional Vertigo,1.0,1.0,1.0,35
+repeated,logistic_regression,AIDS,1.0,1.0,1.0,25
+repeated,logistic_regression,Acne,1.0,1.0,1.0,25
+repeated,logistic_regression,Alcoholic hepatitis,1.0,1.0,1.0,40
+repeated,logistic_regression,Allergy,1.0,1.0,1.0,25
+repeated,logistic_regression,Arthritis,1.0,1.0,1.0,30
+repeated,logistic_regression,Bronchial Asthma,1.0,1.0,1.0,35
+repeated,logistic_regression,Cervical spondylosis,1.0,1.0,1.0,30
+repeated,logistic_regression,Chicken pox,1.0,1.0,1.0,50
+repeated,logistic_regression,Chronic cholestasis,1.0,1.0,1.0,40
+repeated,logistic_regression,Common Cold,1.0,1.0,1.0,45
+repeated,logistic_regression,Dengue,1.0,1.0,1.0,50
+repeated,logistic_regression,Diabetes,1.0,1.0,1.0,45
+repeated,logistic_regression,Dimorphic hemmorhoids(piles),1.0,1.0,1.0,30
+repeated,logistic_regression,Drug Reaction,1.0,1.0,1.0,30
+repeated,logistic_regression,Fungal infection,1.0,1.0,1.0,25
+repeated,logistic_regression,GERD,1.0,1.0,1.0,35
+repeated,logistic_regression,Gastroenteritis,1.0,1.0,1.0,25
+repeated,logistic_regression,Heart attack,1.0,1.0,1.0,25
+repeated,logistic_regression,Hepatitis B,1.0,1.0,1.0,45
+repeated,logistic_regression,Hepatitis C,1.0,1.0,1.0,35
+repeated,logistic_regression,Hepatitis D,1.0,1.0,1.0,50
+repeated,logistic_regression,Hepatitis E,1.0,1.0,1.0,45
+repeated,logistic_regression,Hypertension,1.0,1.0,1.0,30
+repeated,logistic_regression,Hyperthyroidism,1.0,1.0,1.0,45
+repeated,logistic_regression,Hypoglycemia,1.0,1.0,1.0,45
+repeated,logistic_regression,Hypothyroidism,1.0,1.0,1.0,40
+repeated,logistic_regression,Impetigo,1.0,1.0,1.0,30
+repeated,logistic_regression,Jaundice,1.0,1.0,1.0,45
+repeated,logistic_regression,Malaria,1.0,1.0,1.0,40
+repeated,logistic_regression,Migraine,1.0,1.0,1.0,50
+repeated,logistic_regression,Osteoarthristis,1.0,1.0,1.0,35
+repeated,logistic_regression,Paralysis (brain hemorrhage),1.0,1.0,1.0,25
+repeated,logistic_regression,Peptic ulcer diseae,1.0,1.0,1.0,35
+repeated,logistic_regression,Pneumonia,1.0,1.0,1.0,45
+repeated,logistic_regression,Psoriasis,1.0,1.0,1.0,35
+repeated,logistic_regression,Tuberculosis,1.0,1.0,1.0,45
+repeated,logistic_regression,Typhoid,1.0,1.0,1.0,45
+repeated,logistic_regression,Urinary tract infection,1.0,1.0,1.0,25
+repeated,logistic_regression,Varicose veins,1.0,1.0,1.0,40
+repeated,logistic_regression,hepatitis A,1.0,1.0,1.0,45

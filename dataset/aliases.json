@@ -1,0 +1,13 @@
+{
+  "diarrhea": "diarrhoea",
+  "breathlessness": "breathlessness",
+  "shortness_of_breath": "breathlessness",
+  "difficulty_breathing": "breathlessness",
+  "runny_nose": "runny_nose",
+  "fever": "high_fever",
+  "high_temperature": "high_fever",
+  "coughing": "cough",
+  "khansi": "cough",
+  "thakan": "fatigue",
+  "sar_dard": "headache"
+}

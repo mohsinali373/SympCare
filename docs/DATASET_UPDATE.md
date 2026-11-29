@@ -1,0 +1,9 @@
+# Dataset implementation update — 3 November 2026
+
+The user selected the itachi9604 Kaggle dataset as provisional development data. Dataset download failed with host-resolution restrictions. Escalation was rejected by the current approval policy. No source CSV contents/counts, license or real-dataset performance were verified. The active app therefore still explicitly uses the synthetic fallback.
+
+Implemented: organized `dataset/`; whitelisted ZIP importer/downloader; configurable five-class candidate scope; normalization/aliases; CSV schema and metadata coverage checks; duplicate/conflicting-vector checks; stratified unique-vector split; Random Forest training/evaluation; model manifests/checksums; SHAP adapter; optional LIME endpoint; dynamic API symptom catalog, disease descriptions/precautions and SQLite model registry; Flutter provisional/fallback labeling and disease-content cards; PDF provisional notices. The five-class candidate scope remains unconfirmed until actual ingestion and supervisor approval.
+
+Tests use generated software fixtures only. They verify normalization, duplicate isolation, failure on absent classes/data, rejection of a one-class setup, conflicting-label detection, model training/load/checksum, real SHAP additivity, urgent override, abstention, SQLite catalog/registry integration and provisional metadata. Their outputs are not Kaggle metrics. Final counts are in `provisional-test-results.txt`.
+
+Pending: obtain/import original CSVs; inspect source/license and observed distributions; confirm disease scope; run real-data training/evaluation; install/test optional LIME; complete Flutter packages/analyzer/device checks and HTTP tests; connect an authorized Firebase project; supervisor/clinician review, external validation and calibration. Desktop installation remains blocked by the current filesystem grant.

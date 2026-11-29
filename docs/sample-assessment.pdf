@@ -1,0 +1,71 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [4 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 1749 >>
+stream
+BT /F1 10 Tf 14 TL 40 750 Td
+(SympCare | Educational assessment report) Tj T*
+(NOT A DIAGNOSIS - SYNTHETIC DEMO) Tj T*
+(Provisional dataset - pending supervisor approval) Tj T*
+(Assessment: 00000000-0000-4000-8000-000000000001) Tj T*
+(Model: rf-synthetic-v1) Tj T*
+(Triage: routine) Tj T*
+(Symptoms: cough, runny_nose) Tj T*
+(Severity: 2/5; duration: 2 days) Tj T*
+(Educational demo. Not a diagnosis or validated disease risk. Seek a qualified clinician) Tj T*
+(for medical decisions.) Tj T*
+(Illustrative symptom patterns only; scores are synthetic classifier output, not disease) Tj T*
+(risk.) Tj T*
+() Tj T*
+(Illustrative classifier scores \(not clinical risk\):) Tj T*
+(Respiratory pattern: 97.3%) Tj T*
+(Digestive pattern: 1.6%) Tj T*
+(Headache pattern: 1.2%) Tj T*
+() Tj T*
+(Tree SHAP contributions \(association, not causation\):) Tj T*
+(Cough \(present\): +0.22990) Tj T*
+(Nausea \(absent\): +0.21159) Tj T*
+(Runny nose \(present\): +0.19529) Tj T*
+(Headache \(absent\): +0.08394) Tj T*
+(Sore throat \(absent\): -0.07511) Tj T*
+(Fever \(absent\): -0.06698) Tj T*
+(Diarrhea \(absent\): +0.05627) Tj T*
+(Fatigue \(absent\): +0.00266) Tj T*
+(Chest pain \(absent\): +0.00022) Tj T*
+(Difficulty breathing \(absent\): -0.00000) Tj T*
+() Tj T*
+(General information - not personalized medical advice:) Tj T*
+(General cold self-care information) Tj T*
+(Choose healthy food and drink fluids. Follow any fluid restrictions prescribed for you.) Tj T*
+(Rest and wash your hands regularly.) Tj T*
+(Seek professional advice for worsening symptoms or concerns.) Tj T*
+(Source: https://www.nhs.uk/conditions/common-cold/) Tj T*
+(Source checked; clinician review pending) Tj T*
+() Tj T*
+(Clinical validation and clinician content review are pending.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000311 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+2112
+%%EOF

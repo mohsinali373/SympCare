@@ -1,0 +1,416 @@
+{
+  "audit": {
+    "raw_rows": 600,
+    "labels": 5,
+    "unique_patterns": 36,
+    "class_counts": {
+      "Allergy": 5,
+      "Common Cold": 9,
+      "GERD": 7,
+      "Gastroenteritis": 5,
+      "Migraine": 10
+    },
+    "exact_duplicate_rows_removed": 564,
+    "conflicting_pattern_label_pairs_excluded": 0,
+    "conflicts": [],
+    "feasible_k": [
+      3,
+      5
+    ],
+    "dataset_sha256": "84af3e52ecbb94c433a726c8f838e9e16982054d739072c20529cd3f87ec3e4c",
+    "aliases_sha256": "da1668238a01438cad2305c27fac0e4bbd7ae875a7d3379bce4a74d0b05e64b9",
+    "sklearn_version": "1.9.1",
+    "dataset_status": "Provisional \u2014 Pending Supervisor Approval",
+    "k": 5,
+    "seed": 42,
+    "repeats": 5
+  },
+  "comparison": [
+    {
+      "protocol": "stratified",
+      "model": "random_forest",
+      "folds": 5,
+      "predictions": 36,
+      "pooled_accuracy": 1.0,
+      "pooled_macro_precision": 1.0,
+      "pooled_macro_recall": 1.0,
+      "pooled_macro_f1": 1.0,
+      "fold_mean_accuracy": 1.0,
+      "fold_mean_macro_precision": 1.0,
+      "fold_mean_macro_recall": 1.0,
+      "fold_mean_macro_f1": 1.0,
+      "fold_sd_accuracy": 0.0,
+      "fold_sd_macro_precision": 0.0,
+      "fold_sd_macro_recall": 0.0,
+      "fold_sd_macro_f1": 0.0
+    },
+    {
+      "protocol": "stratified",
+      "model": "svm",
+      "folds": 5,
+      "predictions": 36,
+      "pooled_accuracy": 1.0,
+      "pooled_macro_precision": 1.0,
+      "pooled_macro_recall": 1.0,
+      "pooled_macro_f1": 1.0,
+      "fold_mean_accuracy": 1.0,
+      "fold_mean_macro_precision": 1.0,
+      "fold_mean_macro_recall": 1.0,
+      "fold_mean_macro_f1": 1.0,
+      "fold_sd_accuracy": 0.0,
+      "fold_sd_macro_precision": 0.0,
+      "fold_sd_macro_recall": 0.0,
+      "fold_sd_macro_f1": 0.0
+    },
+    {
+      "protocol": "stratified",
+      "model": "logistic_regression",
+      "folds": 5,
+      "predictions": 36,
+      "pooled_accuracy": 1.0,
+      "pooled_macro_precision": 1.0,
+      "pooled_macro_recall": 1.0,
+      "pooled_macro_f1": 1.0,
+      "fold_mean_accuracy": 1.0,
+      "fold_mean_macro_precision": 1.0,
+      "fold_mean_macro_recall": 1.0,
+      "fold_mean_macro_f1": 1.0,
+      "fold_sd_accuracy": 0.0,
+      "fold_sd_macro_precision": 0.0,
+      "fold_sd_macro_recall": 0.0,
+      "fold_sd_macro_f1": 0.0
+    },
+    {
+      "protocol": "repeated",
+      "model": "random_forest",
+      "folds": 25,
+      "predictions": 180,
+      "pooled_accuracy": 1.0,
+      "pooled_macro_precision": 1.0,
+      "pooled_macro_recall": 1.0,
+      "pooled_macro_f1": 1.0,
+      "fold_mean_accuracy": 1.0,
+      "fold_mean_macro_precision": 1.0,
+      "fold_mean_macro_recall": 1.0,
+      "fold_mean_macro_f1": 1.0,
+      "fold_sd_accuracy": 0.0,
+      "fold_sd_macro_precision": 0.0,
+      "fold_sd_macro_recall": 0.0,
+      "fold_sd_macro_f1": 0.0
+    },
+    {
+      "protocol": "repeated",
+      "model": "svm",
+      "folds": 25,
+      "predictions": 180,
+      "pooled_accuracy": 1.0,
+      "pooled_macro_precision": 1.0,
+      "pooled_macro_recall": 1.0,
+      "pooled_macro_f1": 1.0,
+      "fold_mean_accuracy": 1.0,
+      "fold_mean_macro_precision": 1.0,
+      "fold_mean_macro_recall": 1.0,
+      "fold_mean_macro_f1": 1.0,
+      "fold_sd_accuracy": 0.0,
+      "fold_sd_macro_precision": 0.0,
+      "fold_sd_macro_recall": 0.0,
+      "fold_sd_macro_f1": 0.0
+    },
+    {
+      "protocol": "repeated",
+      "model": "logistic_regression",
+      "folds": 25,
+      "predictions": 180,
+      "pooled_accuracy": 1.0,
+      "pooled_macro_precision": 1.0,
+      "pooled_macro_recall": 1.0,
+      "pooled_macro_f1": 1.0,
+      "fold_mean_accuracy": 1.0,
+      "fold_mean_macro_precision": 1.0,
+      "fold_mean_macro_recall": 1.0,
+      "fold_mean_macro_f1": 1.0,
+      "fold_sd_accuracy": 0.0,
+      "fold_sd_macro_precision": 0.0,
+      "fold_sd_macro_recall": 0.0,
+      "fold_sd_macro_f1": 0.0
+    }
+  ],
+  "per_class": [
+    {
+      "protocol": "stratified",
+      "model": "random_forest",
+      "label": "Allergy",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    {
+      "protocol": "stratified",
+      "model": "random_forest",
+      "label": "Common Cold",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 9
+    },
+    {
+      "protocol": "stratified",
+      "model": "random_forest",
+      "label": "GERD",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 7
+    },
+    {
+      "protocol": "stratified",
+      "model": "random_forest",
+      "label": "Gastroenteritis",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    {
+      "protocol": "stratified",
+      "model": "random_forest",
+      "label": "Migraine",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    {
+      "protocol": "stratified",
+      "model": "svm",
+      "label": "Allergy",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    {
+      "protocol": "stratified",
+      "model": "svm",
+      "label": "Common Cold",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 9
+    },
+    {
+      "protocol": "stratified",
+      "model": "svm",
+      "label": "GERD",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 7
+    },
+    {
+      "protocol": "stratified",
+      "model": "svm",
+      "label": "Gastroenteritis",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    {
+      "protocol": "stratified",
+      "model": "svm",
+      "label": "Migraine",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    {
+      "protocol": "stratified",
+      "model": "logistic_regression",
+      "label": "Allergy",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    {
+      "protocol": "stratified",
+      "model": "logistic_regression",
+      "label": "Common Cold",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 9
+    },
+    {
+      "protocol": "stratified",
+      "model": "logistic_regression",
+      "label": "GERD",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 7
+    },
+    {
+      "protocol": "stratified",
+      "model": "logistic_regression",
+      "label": "Gastroenteritis",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 5
+    },
+    {
+      "protocol": "stratified",
+      "model": "logistic_regression",
+      "label": "Migraine",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 10
+    },
+    {
+      "protocol": "repeated",
+      "model": "random_forest",
+      "label": "Allergy",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    {
+      "protocol": "repeated",
+      "model": "random_forest",
+      "label": "Common Cold",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 45
+    },
+    {
+      "protocol": "repeated",
+      "model": "random_forest",
+      "label": "GERD",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 35
+    },
+    {
+      "protocol": "repeated",
+      "model": "random_forest",
+      "label": "Gastroenteritis",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    {
+      "protocol": "repeated",
+      "model": "random_forest",
+      "label": "Migraine",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 50
+    },
+    {
+      "protocol": "repeated",
+      "model": "svm",
+      "label": "Allergy",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    {
+      "protocol": "repeated",
+      "model": "svm",
+      "label": "Common Cold",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 45
+    },
+    {
+      "protocol": "repeated",
+      "model": "svm",
+      "label": "GERD",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 35
+    },
+    {
+      "protocol": "repeated",
+      "model": "svm",
+      "label": "Gastroenteritis",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    {
+      "protocol": "repeated",
+      "model": "svm",
+      "label": "Migraine",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 50
+    },
+    {
+      "protocol": "repeated",
+      "model": "logistic_regression",
+      "label": "Allergy",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    {
+      "protocol": "repeated",
+      "model": "logistic_regression",
+      "label": "Common Cold",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 45
+    },
+    {
+      "protocol": "repeated",
+      "model": "logistic_regression",
+      "label": "GERD",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 35
+    },
+    {
+      "protocol": "repeated",
+      "model": "logistic_regression",
+      "label": "Gastroenteritis",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 25
+    },
+    {
+      "protocol": "repeated",
+      "model": "logistic_regression",
+      "label": "Migraine",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 50
+    }
+  ],
+  "limitations": [
+    "Internal symptom-pattern evaluation only.",
+    "Related templates can cross folds despite exact deduplication.",
+    "Repeated CV predictions reuse patterns and are not independent patients.",
+    "No clinical validation or probability calibration."
+  ]
+}

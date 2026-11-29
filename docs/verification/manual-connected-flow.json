@@ -1,0 +1,104 @@
+[
+  {
+    "step": 1,
+    "name": "Register fictional account",
+    "status": "PASSED",
+    "details": "Created numl.student.f2b76e@example.test"
+  },
+  {
+    "step": 2,
+    "name": "Log in",
+    "status": "PASSED",
+    "details": "Token received, expires in 28800s"
+  },
+  {
+    "step": 3,
+    "name": "Open dashboard",
+    "status": "PASSED",
+    "details": "User 'Ayesha Malik', model mode='provisional_dataset'"
+  },
+  {
+    "step": 4,
+    "name": "Select symptoms from catalog",
+    "status": "PASSED",
+    "details": "34 catalog symptoms available; selected ['cough', 'runny_nose', 'fatigue']"
+  },
+  {
+    "step": 5,
+    "name": "Enter text and confirm NLP matches",
+    "status": "PASSED",
+    "details": "Extracted: ['fatigue', 'high_fever'] (stomach_pain correctly excluded by negation); confirmed: ['cough', 'fatigue', 'high_fever', 'runny_nose']"
+  },
+  {
+    "step": 6,
+    "name": "Set duration and severity",
+    "status": "PASSED",
+    "details": "duration=3 days, severity=3/5"
+  },
+  {
+    "step": 7,
+    "name": "Submit consent",
+    "status": "PASSED",
+    "details": "Adult educational prototype consent accepted"
+  },
+  {
+    "step": 8,
+    "name": "Create assessment",
+    "status": "PASSED",
+    "details": "Report ID: edc04b95-35c8-4621-96c1-416649e742b1, triage: routine"
+  },
+  {
+    "step": 9,
+    "name": "Inspect result and explanation",
+    "status": "PASSED",
+    "details": "Top class: 'Gastroenteritis' (35.5%), SHAP base=0.1924, additivity verified"
+  },
+  {
+    "step": 10,
+    "name": "Open diet and precaution information",
+    "status": "PASSED",
+    "details": "1 NHS guidance sections + 3 dataset knowledge entries verified"
+  },
+  {
+    "step": 11,
+    "name": "Export valid PDF",
+    "status": "PASSED",
+    "details": "5781 bytes, 3 pages, valid PDF-1.4 format with report contents"
+  },
+  {
+    "step": 12,
+    "name": "Update profile",
+    "status": "PASSED",
+    "details": "Name, age=24, gender=Female, medical history saved"
+  },
+  {
+    "step": 13,
+    "name": "Log out and log back in",
+    "status": "PASSED",
+    "details": "Session revoked on logout (401 verified); re-authenticated with new session"
+  },
+  {
+    "step": 14,
+    "name": "Reopen saved history/report",
+    "status": "PASSED",
+    "details": "Retrieved history list (1 items) and exact report snapshot edc04b95-35c8-4621-96c1-416649e742b1"
+  },
+  {
+    "step": 15,
+    "name": "Restart backend and confirm persistence",
+    "status": "PASSED",
+    "details": "Process killed and restarted; report retrieved from persistent SQLite file"
+  },
+  {
+    "step": 16,
+    "name": "Cross-account authorization checks",
+    "status": "PASSED",
+    "details": "Second account (attacker.614733@example.test) strictly forbidden from GET, PDF, or DELETE on Account 1's report"
+  },
+  {
+    "step": 17,
+    "name": "Delete report and confirm expected behavior",
+    "status": "PASSED",
+    "details": "Report deleted; history count is 0; direct fetch returns 404"
+  }
+]

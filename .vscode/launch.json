@@ -1,0 +1,1 @@
+{"version":"0.2.0","configurations":[{"name":"Flutter mobile (Android emulator)","type":"dart","request":"launch","program":"mobile/lib/main.dart","cwd":"${workspaceFolder}/mobile","args":["--dart-define=API_URL=http://10.0.2.2:8000"]}]}

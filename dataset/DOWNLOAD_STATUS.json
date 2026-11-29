@@ -1,0 +1,8 @@
+{
+  "status": "Provisional — Pending Supervisor Approval",
+  "downloaded": false,
+  "inspected": false,
+  "reason": "Kaggle host resolution failed in sandbox; escalated download was rejected by current approval policy.",
+  "license_verified": false,
+  "note": "No Kaggle CSV contents or counts have been verified. Test fixtures are not the Kaggle dataset."
+}

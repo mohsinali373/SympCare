@@ -1,0 +1,4 @@
+[1/10] Material Fonts                                               22ms
+[1/10] Material Fonts                                               24ms
+Failed to download https://storage.googleapis.com/flutter_infra_release/flutter/fonts/3012db47f3130e62f7cc0beabff968a33cbec8d8/fonts.zip. Ensure you have network connectivity and then try again.
+SocketException: Failed host lookup: 'storage.googleapis.com' (OS Error: No such host is known, errno = 11001)

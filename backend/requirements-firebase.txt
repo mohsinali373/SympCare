@@ -1,0 +1,2 @@
+# Optional Firebase primary storage provider; install after base requirements.
+firebase-admin>=6.5,<8

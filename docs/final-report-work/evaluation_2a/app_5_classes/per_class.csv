@@ -1,0 +1,31 @@
+protocol,model,label,precision,recall,f1,support
+stratified,random_forest,Allergy,1.0,1.0,1.0,5
+stratified,random_forest,Common Cold,1.0,1.0,1.0,9
+stratified,random_forest,GERD,1.0,1.0,1.0,7
+stratified,random_forest,Gastroenteritis,1.0,1.0,1.0,5
+stratified,random_forest,Migraine,1.0,1.0,1.0,10
+stratified,svm,Allergy,1.0,1.0,1.0,5
+stratified,svm,Common Cold,1.0,1.0,1.0,9
+stratified,svm,GERD,1.0,1.0,1.0,7
+stratified,svm,Gastroenteritis,1.0,1.0,1.0,5
+stratified,svm,Migraine,1.0,1.0,1.0,10
+stratified,logistic_regression,Allergy,1.0,1.0,1.0,5
+stratified,logistic_regression,Common Cold,1.0,1.0,1.0,9
+stratified,logistic_regression,GERD,1.0,1.0,1.0,7
+stratified,logistic_regression,Gastroenteritis,1.0,1.0,1.0,5
+stratified,logistic_regression,Migraine,1.0,1.0,1.0,10
+repeated,random_forest,Allergy,1.0,1.0,1.0,25
+repeated,random_forest,Common Cold,1.0,1.0,1.0,45
+repeated,random_forest,GERD,1.0,1.0,1.0,35
+repeated,random_forest,Gastroenteritis,1.0,1.0,1.0,25
+repeated,random_forest,Migraine,1.0,1.0,1.0,50
+repeated,svm,Allergy,1.0,1.0,1.0,25
+repeated,svm,Common Cold,1.0,1.0,1.0,45
+repeated,svm,GERD,1.0,1.0,1.0,35
+repeated,svm,Gastroenteritis,1.0,1.0,1.0,25
+repeated,svm,Migraine,1.0,1.0,1.0,50
+repeated,logistic_regression,Allergy,1.0,1.0,1.0,25
+repeated,logistic_regression,Common Cold,1.0,1.0,1.0,45
+repeated,logistic_regression,GERD,1.0,1.0,1.0,35
+repeated,logistic_regression,Gastroenteritis,1.0,1.0,1.0,25
+repeated,logistic_regression,Migraine,1.0,1.0,1.0,50

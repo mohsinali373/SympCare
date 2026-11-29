@@ -1,0 +1,9 @@
+00:00 +0: loading C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/api_test.dart
+00:00 +0: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/api_test.dart: Expired session is cleared and server error is preserved
+00:00 +1: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/api_test.dart: No-content delete response is accepted
+00:00 +2: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/app_test.dart: Sign in validates required inputs and signup is reachable
+00:02 +3: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/workflow_test.dart: Sign up, select a symptom, consent, create and reopen a report
+00:06 +4: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/workflow_test.dart: Authentication has no layout exceptions at Size(375.0, 812.0)
+00:06 +5: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/workflow_test.dart: Authentication has no layout exceptions at Size(812.0, 375.0)
+00:06 +6: C:/Users/ZOVARI LAPTOP/Documents/Codex/2026-11-03/referenced-chatgpt-conversation-this-is-an/work/design-pass/mobile/test/workflow_test.dart: Authentication has no layout exceptions at Size(1200.0, 850.0)
+00:06 +7: All tests passed!

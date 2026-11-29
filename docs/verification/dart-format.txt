@@ -1,0 +1,5 @@
+Warning: Package resolution error when reading "analysis_options.yaml" file for "C:\Users\ZOVARI LAPTOP\Documents\Codex\2026-11-03\referenced-chatgpt-conversation-this-is-an\outputs\SympCare\mobile\lib\api.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "C:\Users\ZOVARI LAPTOP\Documents\Codex\2026-11-03\referenced-chatgpt-conversation-this-is-an\outputs\SympCare\mobile\analysis_options.yaml".
+Warning: Package resolution error when reading "analysis_options.yaml" file for "C:\Users\ZOVARI LAPTOP\Documents\Codex\2026-11-03\referenced-chatgpt-conversation-this-is-an\outputs\SympCare\mobile\test\api_test.dart":
+Failed to resolve package URI "package:flutter_lints/flutter.yaml" in include at "C:\Users\ZOVARI LAPTOP\Documents\Codex\2026-11-03\referenced-chatgpt-conversation-this-is-an\outputs\SympCare\mobile\analysis_options.yaml".
+Formatted 8 files (0 changed) in 0.12 seconds.

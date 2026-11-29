@@ -1,0 +1,6 @@
+actual / predicted,Allergy,Common Cold,GERD,Gastroenteritis,Migraine
+Allergy,25,0,0,0,0
+Common Cold,4,39,2,0,0
+GERD,0,0,29,6,0
+Gastroenteritis,4,0,0,21,0
+Migraine,0,0,0,0,50

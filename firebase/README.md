@@ -1,0 +1,13 @@
+# Optional future Firebase provider
+
+**The user explicitly approved SQLite for the local 50% milestone and deferred Firebase. Firebase is not a milestone blocker.** No cloud project exists yet and no Firebase connection is claimed.
+
+Target collections: `users/{firebase_uid}`, `symptoms/{symptom_id}`, `users/{uid}/assessments/{assessment_id}`, `guidance/{guidance_id}`. Keep per-assessment predictions, SHAP contributions, model version and profile snapshot in each assessment document. Never upload the local password hashes or session tokens. Firebase Authentication should own credentials; FastAPI must verify Firebase ID tokens with the Admin SDK before reading/writing Firestore. The bundled rules deny all direct client access. A backend-mediated deployment can retain that rule policy.
+
+The future provider is now implemented in `backend/firebase_store.py`: Firebase email/password Auth REST API, Admin token verification with revocation checks, profiles, account-scoped assessments/history/deletion and explicit catalog seeding. Local fake-store tests cover ownership, token revocation, provider routing and missing configuration. These are not live Firebase or emulator tests. Admin SDK installation/project access/remote behavior remain unverified. SQLite remains the default; explicitly choosing Firebase with missing configuration fails without a silent SQLite fallback.
+
+Later setup: create an authorized Firebase project and enable email/password Auth plus Firestore; copy `config.example.json` to `config.local.json`; keep the authorized service-account file outside the repository; run `scripts/Enable-Firebase.ps1 -ConfigPath firebase/config.local.json` then `scripts/Setup-Backend.ps1` in the same PowerShell terminal. Deploy the included deny-all client rules using the authorized console/CLI. The Admin SDK backend bypasses rules and must enforce ownership. Run `firebase/seed.py` explicitly to seed catalogs; no users/password hashes or patient assessments are copied from SQLite. Start the backend and confirm `/health` reports `database: firebase`, then complete live/emulator isolation and flow tests.
+
+Sign-out in Firebase mode revokes the account's sessions across devices. Tokens remain in Flutter app memory; automatic refresh and SQLite/Firebase synchronization are not implemented. Set `SYMPC_STORAGE=sqlite` to explicitly use the local provider again. SQLite here is a local backend database, not a completed offline mobile cache.
+
+References: [Firebase Auth REST API](https://firebase.google.com/docs/reference/rest/auth), [Firebase token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens).

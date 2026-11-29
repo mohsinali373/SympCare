@@ -1,0 +1,186 @@
+{
+  "dataset_status": "Provisional \u2014 Pending Supervisor Approval",
+  "model_version": "rf-kaggle-provisional-2a55f2c8975f",
+  "clinical_validation": false,
+  "evaluation_type": "internal held-out unique symptom patterns",
+  "accuracy": 1.0,
+  "classification_report": {
+    "Allergy": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Common Cold": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "GERD": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "Gastroenteritis": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "Migraine": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 9.0
+    }
+  },
+  "class_order": [
+    "Allergy",
+    "Common Cold",
+    "GERD",
+    "Gastroenteritis",
+    "Migraine"
+  ],
+  "confusion_matrix": [
+    [
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      3
+    ]
+  ],
+  "log_loss": 0.19630662959047962,
+  "calibrated": false,
+  "audit": {
+    "dataset_status": "Provisional \u2014 Pending Supervisor Approval",
+    "source_url": "https://www.kaggle.com/datasets/itachi9604/disease-symptom-description-dataset",
+    "sha256": {
+      "dataset.csv": "84af3e52ecbb94c433a726c8f838e9e16982054d739072c20529cd3f87ec3e4c",
+      "symptom_description.csv": "3250dac15bfa0af71c4ff4d2ce6f25316e75a8c7dafbc817983dc48bfcee4e72",
+      "symptom_precaution.csv": "0a9805026c4011d72f16965d54e920b9a60e9af72dbe4f52f8eca98ac293b74f",
+      "symptom-severity.csv": "ad1f0ccdd4217706608d387650350754164d2a335de3c9dde6bf9279bc7cda3d"
+    },
+    "raw_rows": 4920,
+    "raw_class_counts": {
+      "Fungal infection": 120,
+      "Allergy": 120,
+      "GERD": 120,
+      "Chronic cholestasis": 120,
+      "Drug Reaction": 120,
+      "Peptic ulcer diseae": 120,
+      "AIDS": 120,
+      "Diabetes": 120,
+      "Gastroenteritis": 120,
+      "Bronchial Asthma": 120,
+      "Hypertension": 120,
+      "Migraine": 120,
+      "Cervical spondylosis": 120,
+      "Paralysis (brain hemorrhage)": 120,
+      "Jaundice": 120,
+      "Malaria": 120,
+      "Chicken pox": 120,
+      "Dengue": 120,
+      "Typhoid": 120,
+      "hepatitis A": 120,
+      "Hepatitis B": 120,
+      "Hepatitis C": 120,
+      "Hepatitis D": 120,
+      "Hepatitis E": 120,
+      "Alcoholic hepatitis": 120,
+      "Tuberculosis": 120,
+      "Common Cold": 120,
+      "Pneumonia": 120,
+      "Dimorphic hemmorhoids(piles)": 120,
+      "Heart attack": 120,
+      "Varicose veins": 120,
+      "Hypothyroidism": 120,
+      "Hyperthyroidism": 120,
+      "Hypoglycemia": 120,
+      "Osteoarthristis": 120,
+      "Arthritis": 120,
+      "(vertigo) Paroymsal  Positional Vertigo": 120,
+      "Acne": 120,
+      "Urinary tract infection": 120,
+      "Psoriasis": 120,
+      "Impetigo": 120
+    },
+    "scope": [
+      "Allergy",
+      "Common Cold",
+      "GERD",
+      "Gastroenteritis",
+      "Migraine"
+    ],
+    "excluded_scope_rows": 4320,
+    "duplicate_patterns_removed": 564,
+    "unique_patterns": 36,
+    "unique_counts": {
+      "Allergy": 5,
+      "GERD": 7,
+      "Gastroenteritis": 5,
+      "Migraine": 10,
+      "Common Cold": 9
+    },
+    "feature_count": 33,
+    "supporting_csv_rows": {
+      "dataset.csv": 4920,
+      "symptom_description.csv": 41,
+      "symptom_precaution.csv": 41,
+      "symptom-severity.csv": 132
+    },
+    "missing_severity_weights": [],
+    "train_rows": 27,
+    "test_rows": 9,
+    "split": "stratified unique symptom vectors; exact duplicates removed before split",
+    "limitations": [
+      "No verified patient identifiers, independent clinical validation or healthy control class.",
+      "Related templates can still cause optimistic estimates despite exact deduplication.",
+      "Absent selected symptoms are encoded as 0; unreported is not equivalent to clinically absent.",
+      "Dataset precautions are unreviewed source content, not approved care instructions."
+    ]
+  }
+}
