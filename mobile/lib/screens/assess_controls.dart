@@ -20,15 +20,15 @@ class AssessmentSteps extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: i <= current ? Palette.pine : Colors.white.withValues(alpha: .7),
+                    color: i <= current ? Palette.pine : Palette.fieldFill,
                     shape: BoxShape.circle,
                     border: Border.all(color: i <= current ? Palette.pine : Palette.lineStrong),
                   ),
                   child: Center(
                     child: i < current
-                        ? const Icon(Icons.check_rounded, size: 20, color: Colors.white)
+                        ? Icon(Icons.check_rounded, size: 20, color: Palette.onPine)
                         : Text('${i + 1}',
-                            style: TextStyle(color: i <= current ? Colors.white : Palette.muted, fontWeight: FontWeight.w600)),
+                            style: TextStyle(color: i <= current ? Palette.onPine : Palette.muted, fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(width: Space.md),
@@ -75,8 +75,8 @@ class SeverityPicker extends StatelessWidget {
                   onPressed: onChanged == null ? null : () => onChanged!(s['value'] as int),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(56, 56),
-                    backgroundColor: s['value'] == value ? Palette.pine : Colors.white.withValues(alpha: .6),
-                    foregroundColor: s['value'] == value ? Colors.white : Palette.ink,
+                    backgroundColor: s['value'] == value ? Palette.pine : Palette.fieldFill,
+                    foregroundColor: s['value'] == value ? Palette.onPine : Palette.ink,
                     side: BorderSide(color: s['value'] == value ? Palette.pine : Palette.lineStrong),
                   ),
                   child: Text('${s['value']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
@@ -87,7 +87,7 @@ class SeverityPicker extends StatelessWidget {
       ]),
       const SizedBox(height: Space.md),
       Text('${current['label']} · $value of ${scale.length}',
-          style: const TextStyle(color: Palette.muted, fontWeight: FontWeight.w600)),
+          style: TextStyle(color: Palette.muted, fontWeight: FontWeight.w600)),
     ]);
   }
 }

@@ -1,14 +1,25 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../api.dart';
+import 'session_store.dart';
 
 typedef Json = Map<String, dynamic>;
 
 /// Shared application state. Every value shown in the UI comes from the API.
 class AppSession extends ChangeNotifier {
-  AppSession(this.api);
+  AppSession(this.api, {SessionStore? store}) : store = store ?? SessionStore();
+
+  static const expiredMessage = 'Your session has expired. Please sign in again.';
 
   final Api api;
+  final SessionStore store;
+  Timer? _expiryTimer;
+  DateTime? expiresAt;
+
+  /// True while a saved session is being restored at start-up.
+  bool restoring = true;
   Json? user;
   Json rules = const {};
   Json model = const {};
@@ -50,7 +61,7 @@ class AppSession extends ChangeNotifier {
       return true;
     } on ApiError catch (e) {
       error = e.message;
-      if (api.token == null) user = null;
+      if (api.token == null && user != null) _endSession();
       return false;
     } finally {
       busy = false;
@@ -61,9 +72,69 @@ class AppSession extends ChangeNotifier {
   /// Signs the UI out when a request outside [run] found the session expired.
   void syncAuth() {
     if (api.token == null && user != null) {
-      user = null;
+      _endSession();
       notifyListeners();
     }
+  }
+
+  /// Restores a saved, unexpired session so a page reload keeps the user signed in.
+  Future<void> restore() async {
+    final saved = await store.load();
+    if (saved != null) {
+      api.token = saved.token;
+      _schedule(saved.expiresAt);
+      try {
+        await refresh();
+      } on ApiError {
+        _endSession();
+      }
+    }
+    restoring = false;
+    notifyListeners();
+  }
+
+  /// Stores the new session and schedules the automatic sign-out at its expiry.
+  Future<void> _begin(Map response) async {
+    final token = response['token'] as String;
+    api.token = token;
+    final at = response['expires_at'] as int?;
+    final seconds = response['expires_in'] as int?;
+    final expiry = at != null
+        ? DateTime.fromMillisecondsSinceEpoch(at * 1000)
+        : seconds != null
+            ? DateTime.now().add(Duration(seconds: seconds))
+            : null;
+    // Without a known expiry the session stays in memory only.
+    if (expiry == null) return;
+    _schedule(expiry);
+    await store.save(token, expiry);
+  }
+
+  void _schedule(DateTime expiry) {
+    expiresAt = expiry;
+    _expiryTimer?.cancel();
+    _expiryTimer = Timer(expiry.difference(DateTime.now()), () {
+      _endSession();
+      error = expiredMessage;
+      notifyListeners();
+    });
+  }
+
+  /// Clears local sign-in state (token, user, timer, saved session).
+  void _endSession() {
+    _expiryTimer?.cancel();
+    _expiryTimer = null;
+    expiresAt = null;
+    api.token = null;
+    user = null;
+    assessments = const [];
+    unawaited(store.clear());
+  }
+
+  @override
+  void dispose() {
+    _expiryTimer?.cancel();
+    super.dispose();
   }
 
   void clearError() {
@@ -109,7 +180,16 @@ class AppSession extends ChangeNotifier {
       'password': password,
       if (signup) 'name': name.trim(),
     });
-    api.token = response['token'] as String;
+    await _begin(response as Map);
+    await refresh();
+  }
+
+  /// Sign-in options offered by the server (e.g. the Google OAuth client ID).
+  Future<Json> providers() async => Json.from(await api.request('GET', '/auth/providers') as Map);
+
+  Future<void> googleSignIn(String idToken) async {
+    final response = await api.request('POST', '/auth/google', {'id_token': idToken});
+    await _begin(response as Map);
     await refresh();
   }
 
@@ -152,10 +232,12 @@ class AppSession extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    await api.request('POST', '/auth/logout');
-    api.token = null;
-    user = null;
-    assessments = const [];
-    notifyListeners();
+    try {
+      await api.request('POST', '/auth/logout');
+    } finally {
+      _endSession();
+      notifyListeners();
+    }
   }
+
 }

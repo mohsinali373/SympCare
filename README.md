@@ -30,7 +30,7 @@ All thresholds, labels, categories and personalisation weights live in `database
 4. Downloads Flutter if it is needed and builds the web app.
 5. Starts the API and the web app, and opens the browser.
 
-After that, `Run-SympCare.cmd` starts the app. `Setup-SympCare.cmd -Rebuild` rebuilds the UI after code changes. AI agents should read `AGENTS.md` first.
+On Git Bash, Linux or macOS run `./setup.sh` (then `./run.sh`). After that, `Run-SympCare.cmd` starts the app. `Setup-SympCare.cmd -Rebuild` rebuilds the UI after code changes. AI agents should read `AGENTS.md` first.
 
 ### Manual steps
 

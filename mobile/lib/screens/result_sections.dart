@@ -15,6 +15,15 @@ class RiskCard extends StatelessWidget {
   final Map<String, dynamic> risk;
   final AppSession session;
 
+  /// Points over the maximum the rules allow; reports saved before that
+  /// maximum existed fall back to the level's position in the scale.
+  double _gaugeFraction() {
+    final max = risk['max_points'] as num?;
+    if (max != null && max > 0) return (risk['points'] as num) / max;
+    final levels = session.riskLevels.length;
+    return levels == 0 ? 0 : (session.riskIndex(risk['level'] as String?) + 1) / levels;
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = Palette.level(session.riskIndex(risk['level'] as String?), session.riskLevels.length);
@@ -26,11 +35,27 @@ class RiskCard extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             const Expanded(child: PanelTitle('Your personalised attention level', icon: Icons.person_search_outlined)),
-            LevelBadge(label: risk['level'] as String, color: color),
+            LevelBadge(label: risk['level'] as String, color: color, pulse: true),
           ]),
           const SizedBox(height: Space.lg),
-          Text(risk['advice'] as String, style: const TextStyle(fontSize: 17, height: 1.5, fontWeight: FontWeight.w500)),
-          const SizedBox(height: Space.lg),
+          Wrap(
+            spacing: Space.xl,
+            runSpacing: Space.lg,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              RiskGauge(
+                fraction: _gaugeFraction(),
+                color: color,
+                center: (risk['points'] as num).toDouble(),
+                caption: risk['max_points'] == null ? 'points' : 'of ${risk['max_points']} points',
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Text(risk['advice'] as String, style: const TextStyle(fontSize: 18, height: 1.5, fontWeight: FontWeight.w500)),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.xl),
           for (final f in factors) ...[
             MetricBar(
               label: '${f['factor']} · ${f['detail']}',
@@ -40,9 +65,9 @@ class RiskCard extends StatelessWidget {
             ),
             const SizedBox(height: Space.md),
           ],
-          Text('Total ${risk['points']} points. ${risk['method']}', style: const TextStyle(color: Palette.muted, height: 1.5)),
+          Text('Total ${risk['points']} points. ${risk['method']}', style: TextStyle(color: Palette.muted, height: 1.5)),
           const SizedBox(height: Space.xs),
-          Text(risk['review_status'] as String, style: const TextStyle(color: Palette.muted, fontSize: 13)),
+          Text(risk['review_status'] as String, style: TextStyle(color: Palette.muted, fontSize: 13)),
         ]),
       ),
     );
@@ -62,7 +87,7 @@ class ScoresPanel extends StatelessWidget {
         const PanelTitle('Closest disease patterns', icon: Icons.bar_chart_rounded),
         const SizedBox(height: Space.sm),
         Text(report['dataset_status'] as String? ?? report['notice'] as String,
-            style: const TextStyle(color: Palette.muted)),
+            style: TextStyle(color: Palette.muted)),
         const SizedBox(height: Space.lg),
         for (int i = 0; i < predictions.length; i++) ...[
           MetricBar(
@@ -88,8 +113,8 @@ class PlainExplanation extends StatelessWidget {
   Widget build(BuildContext context) => InkPanel(
         padding: const EdgeInsets.all(Space.xl),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [
-            Icon(Icons.record_voice_over_outlined, color: Palette.sageWash),
+          Row(children: [
+            Icon(Icons.record_voice_over_outlined, color: Palette.heroAccent),
             SizedBox(width: Space.md),
             Text('In plain words', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w600)),
           ]),
@@ -98,9 +123,9 @@ class PlainExplanation extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: Space.md),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 8),
-                  child: Icon(Icons.circle, size: 6, color: Palette.clayWash),
+                  child: Icon(Icons.circle, size: 6, color: Palette.accentGlow),
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(child: Text(line as String, style: const TextStyle(color: Colors.white, height: 1.55, fontSize: 15))),
@@ -110,9 +135,10 @@ class PlainExplanation extends StatelessWidget {
       );
 }
 
-/// Diverging bar: positive values grow right (support), negative grow left.
-class DivergingBar extends StatelessWidget {
-  const DivergingBar({super.key, required this.label, required this.value, required this.scale});
+/// Impact bar: every bar grows left to right; colour, arrow and sign show
+/// whether the symptom supports (green, up) or lowers (clay, down) the result.
+class ImpactBar extends StatelessWidget {
+  const ImpactBar({super.key, required this.label, required this.value, required this.scale});
 
   final String label;
   final double value;
@@ -121,33 +147,49 @@ class DivergingBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fraction = scale == 0 ? 0.0 : (value.abs() / scale).clamp(0.0, 1.0);
-    final positive = value >= 0;
-    final bar = Align(
-      alignment: positive ? Alignment.centerLeft : Alignment.centerRight,
-      child: FractionallySizedBox(
-        widthFactor: fraction,
-        child: Container(
-          height: 10,
-          decoration: BoxDecoration(
-            color: positive ? Palette.pine : Palette.clay,
-            borderRadius: const BorderRadius.all(Radii.pill),
-          ),
-        ),
-      ),
-    );
+    final supports = value >= 0;
+    final color = supports ? Palette.pine : Palette.clay;
     return Semantics(
-      label: '$label, ${positive ? 'supports' : 'lowers'} the result by ${value.abs().toStringAsFixed(3)}',
+      label: '$label, ${supports ? 'supports' : 'lowers'} the result by ${value.abs().toStringAsFixed(3)}',
       child: ExcludeSemantics(
         child: Row(children: [
           Expanded(flex: 4, child: Text(label, style: const TextStyle(height: 1.3))),
-          Expanded(flex: 3, child: positive ? const SizedBox() : bar),
-          Container(width: 1, height: 22, color: Palette.lineStrong),
-          Expanded(flex: 3, child: positive ? bar : const SizedBox()),
+          const SizedBox(width: Space.md),
+          Expanded(
+            flex: 6,
+            child: Container(
+              height: 10,
+              decoration: BoxDecoration(color: Palette.sageWash.withValues(alpha: .6), borderRadius: const BorderRadius.all(Radii.pill)),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: fraction),
+                duration: Motion.fill,
+                curve: Curves.easeOutQuart,
+                builder: (context, v, _) => FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: v,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radii.pill),
+                      gradient: LinearGradient(colors: [color.withValues(alpha: .7), color]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: Space.md),
           SizedBox(
-            width: 72,
-            child: Text('${positive ? '+' : ''}${value.toStringAsFixed(3)}',
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontFeatures: [FontFeature.tabularFigures()], color: Palette.inkSoft)),
+            width: 92,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(supports ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded, size: 16, color: color),
+              const SizedBox(width: 2),
+              Text('${supports ? '+' : '−'}${value.abs().toStringAsFixed(3)}',
+                  style: TextStyle(fontFeatures: const [FontFeature.tabularFigures()], color: color, fontWeight: FontWeight.w600)),
+              ]),
+            ),
           ),
         ]),
       ),
@@ -166,42 +208,109 @@ class ShapPanel extends StatefulWidget {
 }
 
 class _ShapPanelState extends State<ShapPanel> {
-  bool _all = false;
+  bool _allAbsent = false;
+
+  static double _size(Map e) => (e['contribution'] as num).abs().toDouble();
 
   @override
   Widget build(BuildContext context) {
     final items = widget.explanations.cast<Map>();
-    final shown = _all ? items : items.take(_shapPreview).toList();
-    final scale = items.fold<double>(0, (m, e) => (e['contribution'] as num).abs() > m ? (e['contribution'] as num).abs().toDouble() : m);
+    final scale = items.fold<double>(0, (m, e) => _size(e) > m ? _size(e) : m);
+    final reported = items.where((e) => e['present'] == true).toList()..sort((a, b) => _size(b).compareTo(_size(a)));
+    final absent = items.where((e) => e['present'] != true).toList()..sort((a, b) => _size(b).compareTo(_size(a)));
+    final shownAbsent = _allAbsent ? absent : absent.take(_shapPreview).toList();
     return GlassPanel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const PanelTitle('Why this pattern? (Tree SHAP)', icon: Icons.account_tree_outlined),
         const SizedBox(height: Space.sm),
         Text(
-          'Each bar shows how a symptom moved the ${widget.leading} score. Right supports it, left lowers it. '
-          'Absent symptoms count too. Association, not causation.',
-          style: const TextStyle(color: Palette.muted, height: 1.5),
+          'How each symptom moved the ${widget.leading} score. Symptoms you did not report count too: '
+          'if a symptom is common in other conditions, not having it makes ${widget.leading} more likely. '
+          'This shows association, not causation.',
+          style: TextStyle(color: Palette.muted, height: 1.5),
         ),
         const SizedBox(height: Space.lg),
-        for (final e in shown) ...[
-          DivergingBar(
-            label: '${e['symptom']} · ${e['present'] == true ? 'present' : 'absent'}',
-            value: (e['contribution'] as num).toDouble(),
-            scale: scale,
-          ),
-          const SizedBox(height: Space.md),
-        ],
-        if (items.length > _shapPreview)
+        _Legend(leading: widget.leading),
+        const SizedBox(height: Space.lg),
+        _ShapGroup(
+          title: 'What you reported',
+          icon: Icons.check_circle_outline,
+          items: reported,
+          scale: scale,
+          label: (e) => e['symptom'] as String,
+          empty: 'None of your symptoms changed the score noticeably.',
+        ),
+        const SizedBox(height: Space.xl),
+        _ShapGroup(
+          title: 'What you did not report',
+          icon: Icons.remove_circle_outline,
+          items: shownAbsent,
+          scale: scale,
+          label: (e) => 'No ${(e['symptom'] as String).toLowerCase()}',
+          empty: 'No other symptoms affected the score.',
+        ),
+        if (absent.length > _shapPreview)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
-              onPressed: () => setState(() => _all = !_all),
-              child: Text(_all ? 'Show top $_shapPreview' : 'Show all ${items.length} factors'),
+              onPressed: () => setState(() => _allAbsent = !_allAbsent),
+              child: Text(_allAbsent ? 'Show the top $_shapPreview' : 'Show all ${absent.length}'),
             ),
           ),
       ]),
     );
   }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.leading});
+
+  final String leading;
+
+  Widget _entry(IconData? icon, Color color, String text) => Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 16, color: color), const SizedBox(width: Space.xs)],
+        Text(text, style: TextStyle(color: icon == null ? Palette.muted : Palette.inkSoft, fontSize: 13)),
+      ]);
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+        decoration: BoxDecoration(
+          color: Palette.sageWash.withValues(alpha: .45),
+          borderRadius: const BorderRadius.all(Radii.sm),
+        ),
+        child: Wrap(spacing: Space.xl, runSpacing: Space.sm, children: [
+          _entry(Icons.arrow_upward_rounded, Palette.pine, 'Green: supports $leading'),
+          _entry(Icons.arrow_downward_rounded, Palette.clay, 'Clay: lowers $leading'),
+          _entry(null, Palette.muted, 'Longer bar = stronger effect'),
+        ]),
+      );
+}
+
+class _ShapGroup extends StatelessWidget {
+  const _ShapGroup({required this.title, required this.icon, required this.items, required this.scale, required this.label, required this.empty});
+
+  final String title;
+  final IconData icon;
+  final List<Map> items;
+  final double scale;
+  final String Function(Map) label;
+  final String empty;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(icon, size: 18, color: Palette.clay),
+          const SizedBox(width: Space.sm),
+          Text(title.toUpperCase(), style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w600, color: Palette.clay)),
+        ]),
+        const SizedBox(height: Space.md),
+        if (items.isEmpty) Text(empty, style: TextStyle(color: Palette.muted)),
+        for (final e in items) ...[
+          ImpactBar(label: label(e), value: (e['contribution'] as num).toDouble(), scale: scale),
+          const SizedBox(height: Space.md),
+        ],
+      ]);
 }
 
 class LimePanel extends StatefulWidget {
@@ -222,7 +331,7 @@ class _LimePanelState extends State<LimePanel> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const PanelTitle('Second opinion on the explanation (LIME)', icon: Icons.compare_arrows_outlined),
           const SizedBox(height: Space.sm),
-          const Text('LIME fits a simple local model around your answers to check which symptoms matter most.',
+          Text('LIME fits a simple local model around your answers to check which symptoms matter most.',
               style: TextStyle(color: Palette.muted, height: 1.5)),
           const SizedBox(height: Space.lg),
           if (_future == null)
@@ -243,17 +352,36 @@ class _LimePanelState extends State<LimePanel> {
                 if (snapshot.hasError) return NoticeBanner(snapshot.error.toString(), urgent: true);
                 if (!snapshot.hasData) return const LinearProgressIndicator(semanticsLabel: 'Loading LIME');
                 final data = snapshot.data!;
-                final factors = (data['factors'] as List).cast<List>();
-                final scale = factors.fold<double>(0, (m, f) => (f[1] as num).abs() > m ? (f[1] as num).abs().toDouble() : m);
+                final items = [
+                  for (final i in (data['items'] as List? ?? const [])) Map<String, dynamic>.from(i as Map),
+                ];
+                final scale = items.fold<double>(0, (m, i) => (i['contribution'] as num).abs() > m ? (i['contribution'] as num).abs().toDouble() : m);
+                final leading = data['class'] as String;
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text('Explaining: ${data['class']} · local fit R² ${(data['local_fidelity_r2'] as num).toStringAsFixed(2)}',
+                  Text('Explaining: $leading · local fit R² ${(data['local_fidelity_r2'] as num).toStringAsFixed(2)}',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: Space.md),
-                  for (final f in factors) ...[
-                    DivergingBar(label: f[0] as String, value: (f[1] as num).toDouble(), scale: scale),
-                    const SizedBox(height: Space.md),
-                  ],
-                  Text(data['notice'] as String, style: const TextStyle(color: Palette.muted)),
+                  _Legend(leading: leading),
+                  const SizedBox(height: Space.lg),
+                  _ShapGroup(
+                    title: 'What you reported',
+                    icon: Icons.check_circle_outline,
+                    items: items.where((i) => i['present'] == true).toList(),
+                    scale: scale,
+                    label: (e) => e['symptom'] as String,
+                    empty: 'None of your symptoms were among the strongest LIME factors.',
+                  ),
+                  const SizedBox(height: Space.xl),
+                  _ShapGroup(
+                    title: 'What you did not report',
+                    icon: Icons.remove_circle_outline,
+                    items: items.where((i) => i['present'] != true).toList(),
+                    scale: scale,
+                    label: (e) => 'No ${(e['symptom'] as String).toLowerCase()}',
+                    empty: 'No unreported symptoms were among the strongest LIME factors.',
+                  ),
+                  const SizedBox(height: Space.md),
+                  Text(data['notice'] as String, style: TextStyle(color: Palette.muted)),
                 ]);
               },
             ),
@@ -277,8 +405,8 @@ class KnowledgePanel extends StatelessWidget {
           for (final note in item['precautions'] as List)
             Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text('• $note')),
           const SizedBox(height: Space.md),
-          Text(item['review_status'] as String, style: const TextStyle(color: Palette.muted, fontSize: 13)),
-          SelectableText('Dataset source: ${item['source_url']}', style: const TextStyle(color: Palette.pine, fontSize: 13)),
+          Text(item['review_status'] as String, style: TextStyle(color: Palette.muted, fontSize: 13)),
+          SelectableText('Dataset source: ${item['source_url']}', style: TextStyle(color: Palette.pine, fontSize: 13)),
         ]),
       );
 }

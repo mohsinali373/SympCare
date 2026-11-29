@@ -60,7 +60,8 @@
         "cough",
         "phlegm",
         "congestion"
-      ]
+      ],
+      "icon": "air"
     },
     {
       "name": "Nose, throat & eyes",
@@ -73,7 +74,8 @@
         "redness_of_eyes",
         "watering_from_eyes",
         "swelled_lymph_nodes"
-      ]
+      ],
+      "icon": "face"
     },
     {
       "name": "Digestive",
@@ -87,7 +89,8 @@
         "sunken_eyes",
         "ulcers_on_tongue",
         "excessive_hunger"
-      ]
+      ],
+      "icon": "restaurant"
     },
     {
       "name": "Head, vision & mood",
@@ -98,7 +101,8 @@
         "stiff_neck",
         "depression",
         "irritability"
-      ]
+      ],
+      "icon": "psychology"
     },
     {
       "name": "General",
@@ -109,7 +113,8 @@
         "fatigue",
         "malaise",
         "muscle_pain"
-      ]
+      ],
+      "icon": "thermostat"
     }
   ],
   "guidance_triggers": {

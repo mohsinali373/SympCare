@@ -137,6 +137,8 @@ def test_model_performance_and_lime(service):
     lime = a.lime_report(r['id'], user)
     assert lime['method'] == 'LIME' and lime['factors']
     assert all('=' not in name for name, _ in lime['factors'])
+    assert len(lime['items']) == len(lime['factors'])
+    assert {'symptom', 'present', 'contribution'} <= set(lime['items'][0])
 
 
 def test_lime_labels_are_readable():
@@ -166,3 +168,36 @@ def test_history_matching_ignores_negation_and_partial_words():
                              ['cough'], 1, 1, 'routine', WEIGHTS)
     detail = next(f for f in some['factors'] if f['factor'] == 'Medical history')['detail']
     assert 'Diabetes' in detail and 'Pregnancy' in detail and 'Asthma' not in detail
+
+
+def test_seed_accounts_creates_demo_history_and_production_account(service, tmp_path):
+    import accounts
+    a = service
+    creds = tmp_path / 'accounts.txt'
+    first = accounts.seed_accounts(a, creds)
+    assert first['demo_assessments_created'] == len(accounts.DEMO['assessments'])
+    text = creds.read_text(encoding='utf-8')
+    passwords = [line.split(': ', 1)[1] for line in text.splitlines() if line.startswith('Password: ')]
+    assert len(passwords) == 2 and all(len(p) >= 10 for p in passwords)
+    demo = a.current('Bearer ' + a.login(a.Credentials(email=accounts.DEMO['email'], password=passwords[0]))['token'])
+    assert len(a.history(demo)) == len(accounts.DEMO['assessments']) and demo['age'] == accounts.DEMO['profile']['age']
+    with a.db() as c:
+        assert c.execute('SELECT count(*) FROM feedback').fetchone()[0] == len(accounts.DEMO['feedback'])
+    prod = a.current('Bearer ' + a.login(a.Credentials(email=accounts.PRODUCTION['email'], password=passwords[1]))['token'])
+    assert a.history(prod) == []
+    second = accounts.seed_accounts(a, creds)
+    assert second['demo_assessments_created'] == 0, 'rerun rotates passwords without duplicating data'
+    with pytest.raises(HTTPException):
+        a.login(a.Credentials(email=accounts.DEMO['email'], password=passwords[0]))
+
+
+def test_session_expiry_is_reported(service):
+    a = service
+    auth = a.register(a.Register(email='expiry@example.test', name='E', password='Example12345!'))
+    assert auth['expires_in'] == a.SESSION_SECONDS and auth['expires_at'] > 0
+
+
+def test_lime_item_structure():
+    from provisional import lime_item
+    assert lime_item('chills=1', .2) == {'symptom': 'Chills', 'present': True, 'contribution': .2}
+    assert lime_item('high_fever=0', -.1)['present'] is False

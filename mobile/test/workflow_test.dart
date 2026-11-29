@@ -1,15 +1,18 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sympcare/api.dart';
 import 'package:sympcare/main.dart';
 import 'package:sympcare/screens/feedback_form.dart';
+import 'package:sympcare/widgets/symptom_picker.dart';
 
 /// Endpoint fixtures exercise UI state and payloads, not clinical inference.
 void main() {
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
   testWidgets(
     'Sign up, select a symptom, consent, create and reopen a report',
     (tester) async {
@@ -68,7 +71,7 @@ void main() {
           dynamic response;
           switch (req.url.path) {
             case '/auth/register':
-              response = {'token': 'fixture-session'};
+              response = {'token': 'fixture-session', 'expires_in': 21600};
               break;
             case '/me':
               response = {
@@ -102,6 +105,9 @@ void main() {
               break;
             case '/model':
               response = {'mode': 'synthetic_demo', 'trained': false, 'classes': ['Fixture pattern']};
+              break;
+            case '/auth/providers':
+              response = {'password': true, 'google_client_id': null};
               break;
             case '/rules':
               response = rules;
@@ -151,10 +157,12 @@ void main() {
         }),
       );
       addTearDown(api.dispose);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await tester.pumpWidget(SympCareApp(api: api));
-      await tester.ensureVisible(find.text('New here? Create an account'));
-      await tester.tap(find.text('New here? Create an account'));
-      await tester.pump();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Create account'));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField).at(0), 'Student');
       await tester.enterText(
         find.byType(TextFormField).at(1),
@@ -162,15 +170,15 @@ void main() {
       );
       await tester.enterText(find.byType(TextFormField).at(2), 'Example12345!');
       await tester.enterText(find.byType(TextFormField).at(3), 'Example12345!');
-      await tester.ensureVisible(find.text('Create account'));
-      await tester.tap(find.text('Create account'));
+      await tester.ensureVisible(find.text('Create my account'));
+      await tester.tap(find.text('Create my account'));
       await tester.pumpAndSettle();
       expect(find.text('Hello, Student.'), findsOneWidget);
       await tester.ensureVisible(find.text('Start a check-in'));
       await tester.tap(find.text('Start a check-in'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.widgetWithText(FilterChip, 'Cough'));
-      await tester.tap(find.widgetWithText(FilterChip, 'Cough'));
+      await tester.ensureVisible(find.widgetWithText(SymptomTile, 'Cough'));
+      await tester.tap(find.widgetWithText(SymptomTile, 'Cough'));
       await tester.pump();
       await tester.ensureVisible(find.text('Continue'));
       await tester.tap(find.text('Continue'));
@@ -243,11 +251,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await tester.pumpWidget(const SympCareApp());
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.ensureVisible(find.text('Sign in'));
-      expect(find.text('Sign in'), findsOneWidget);
+      await tester.ensureVisible(find.text('Continue with email'));
+      expect(find.text('Continue with email'), findsOneWidget);
     });
   }
 }

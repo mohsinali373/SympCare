@@ -53,7 +53,7 @@ class ProvisionalEngine:
           class_names=self.model.classes_.tolist(),categorical_features=list(range(len(self.features))),discretize_continuous=False,random_state=42,mode='classification')
         label=int(np.argmax(self.model.predict_proba(row.reshape(1,-1))[0]))
         explanation=explainer.explain_instance(row,self.model.predict_proba,labels=(label,),num_features=min(10,len(self.features)),num_samples=1000)
-        return {'method':'LIME','class':str(self.model.classes_[label]),'factors':[[readable_factor(name),value] for name,value in explanation.as_list(label=label)],'local_fidelity_r2':float(explanation.score),
+        return {'method':'LIME','class':str(self.model.classes_[label]),'factors':[[readable_factor(name),value] for name,value in explanation.as_list(label=label)],'items':[lime_item(name,value) for name,value in explanation.as_list(label=label)],'local_fidelity_r2':float(explanation.score),
           'notice':'Local surrogate approximation; neither causal explanation nor clinical validation.','dataset_status':STATUS}
 
 def readable_factor(name):
@@ -62,6 +62,11 @@ def readable_factor(name):
     state={'1':'present','0':'absent'}.get(value.strip())
     label=key.strip().replace('_',' ').capitalize()
     return f'{label} · {state}' if state else label
+
+def lime_item(name,value):
+    """Structured LIME factor: symptom label, whether it was reported, signed weight."""
+    key,_,state=name.partition('=')
+    return {'symptom':key.strip().replace('_',' ').capitalize(),'present':state.strip()=='1','contribution':float(value)}
 
 def load_active_engine():
     config=load_config();directory=config['artifact_dir']

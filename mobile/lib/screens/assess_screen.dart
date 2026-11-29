@@ -6,6 +6,7 @@ import '../core/tokens.dart';
 import '../widgets/common.dart';
 import '../widgets/glass.dart';
 import '../widgets/motion.dart';
+import '../widgets/symptom_picker.dart';
 import 'assess_controls.dart';
 
 const _allCategories = 'All';
@@ -109,7 +110,7 @@ class _AssessScreenState extends State<AssessScreen> {
               ),
             ),
             const SizedBox(height: Space.md),
-            const Text('Review the suggested matches and add only the symptoms you experience.',
+            Text('Review the suggested matches and add only the symptoms you experience.',
                 style: TextStyle(color: Palette.muted)),
             if (_candidates.isNotEmpty) ...[
               const SizedBox(height: Space.md),
@@ -141,9 +142,15 @@ class _AssessScreenState extends State<AssessScreen> {
 
   Widget _chooser(BuildContext context) {
     final query = _search.text.toLowerCase();
-    final visible = s.catalog.where((item) =>
-        (item['label'] as String).toLowerCase().contains(query) &&
-        (_category == _allCategories || item['category'] == _category));
+    final items = [for (final item in s.catalog) Map<String, dynamic>.from(item as Map)];
+    final matching = items.where((item) => (item['label'] as String).toLowerCase().contains(query)).toList();
+    final visible = matching.where((item) => _category == _allCategories || item['category'] == _category).toList();
+    final counts = <String, int>{_allCategories: matching.length};
+    for (final item in matching) {
+      counts.update(item['category'] as String, (n) => n + 1, ifAbsent: () => 1);
+    }
+    final selectedIn = {for (final item in items) if (_selected.contains(item['id'])) item['category'] as String};
+    final icons = Map<String, String>.from(s.rules['category_icons'] as Map? ?? const {});
     return GlassPanel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const PanelTitle('Choose what you feel', icon: Icons.touch_app_outlined),
@@ -151,41 +158,53 @@ class _AssessScreenState extends State<AssessScreen> {
         TextField(
           controller: _search,
           onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(labelText: 'Search symptoms', prefixIcon: Icon(Icons.search)),
+          decoration: InputDecoration(
+            labelText: 'Search symptoms',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _search.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(Icons.close_rounded),
+                    onPressed: () => setState(_search.clear),
+                  ),
+          ),
         ),
         const SizedBox(height: Space.lg),
-        Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
-          for (final category in [_allCategories, ...s.categories])
-            ChoiceChip(
-              label: Text(category),
-              selected: _category == category,
-              selectedColor: Palette.sageWash,
-              onSelected: (_) => setState(() => _category = category),
-            ),
-        ]),
+        CategoryFilterBar(
+          allLabel: _allCategories,
+          categories: s.categories,
+          icons: icons,
+          counts: counts,
+          selectedIn: selectedIn,
+          active: _category,
+          onSelected: (c) => setState(() => _category = c),
+        ),
         const SizedBox(height: Space.lg),
-        if (visible.isEmpty) const Text('No matching symptoms. Try another search or category.'),
-        Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
-          for (final item in visible)
-            FilterChip(
-              checkmarkColor: Colors.white,
-              selectedColor: item['urgent'] == true ? Palette.high : Palette.pine,
-              labelStyle: TextStyle(
-                color: _selected.contains(item['id']) ? Colors.white : Palette.ink,
-                fontWeight: _selected.contains(item['id']) ? FontWeight.w600 : FontWeight.w500,
-              ),
-              label: Text(item['label'] as String),
-              selected: _selected.contains(item['id']),
-              onSelected: s.busy
-                  ? null
-                  : (on) => setState(() => on ? _selected.add(item['id'] as String) : _selected.remove(item['id'])),
-            ),
-        ]),
+        if (visible.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.lg),
+            child: Text('No matching symptoms. Try another search or body area.', style: TextStyle(color: Palette.muted)),
+          ),
+        AnimatedSwitcher(
+          duration: Motion.morph,
+          transitionBuilder: (child, a) => FadeTransition(
+            opacity: a,
+            child: SlideTransition(position: Tween(begin: const Offset(0, .03), end: Offset.zero).animate(a), child: child),
+          ),
+          child: SymptomGrid(
+            key: ValueKey('$_category|$query'),
+            items: visible,
+            selected: _selected,
+            onToggle: s.busy ? null : (id) => setState(() => _selected.contains(id) ? _selected.remove(id) : _selected.add(id)),
+          ),
+        ),
         const SizedBox(height: Space.lg),
-        Text('${_selected.length} symptoms selected', style: const TextStyle(fontWeight: FontWeight.w600)),
+        SelectionBar(count: _selected.length, onClear: () => setState(_selected.clear)),
       ]),
     );
   }
+
 
   List<Widget> _contextStep(BuildContext context) {
     final limits = s.durationLimits;

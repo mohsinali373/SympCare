@@ -93,9 +93,14 @@ def personalized_risk(profile: dict, keys: list[str], severity: int, duration: i
         factors.insert(0, _factor('Urgent symptom rule', 0, 'An urgent symptom overrides the points total'))
     else:
         level = _level_for(points, levels)
+    max_points = (max(int(v) for v in cfg['severity_points'].values())
+                  + max(b['points'] for b in cfg['duration_points'])
+                  + max(b['points'] for b in cfg['age_points'])
+                  + history_cfg['max_points'] + burden_cfg['max_points'])
     return {
         'level': level['name'],
         'points': points,
+        'max_points': max_points,
         'advice': level['advice'],
         'factors': factors,
         'method': cfg['method'],

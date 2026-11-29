@@ -7,11 +7,17 @@ import 'package:http/http.dart' as http;
 class Api {
   Api({http.Client? client}) : client = client ?? http.Client();
   final http.Client client;
+  static const _apiPort = 8000;
+
+  /// Build-time `--dart-define=API_URL=...` wins; on the web the API is on the
+  /// same host as the page; the Android emulator reaches the host via 10.0.2.2.
   String base = const bool.hasEnvironment('API_URL')
       ? const String.fromEnvironment('API_URL')
-      : !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-          ? 'http://10.0.2.2:8000'
-          : 'http://127.0.0.1:8000';
+      : kIsWeb && Uri.base.host.isNotEmpty
+          ? '${Uri.base.scheme}://${Uri.base.host}:$_apiPort'
+          : defaultTargetPlatform == TargetPlatform.android
+              ? 'http://10.0.2.2:$_apiPort'
+              : 'http://127.0.0.1:$_apiPort';
   String? token;
   Map<String, String> get headers => {
         'Content-Type': 'application/json',

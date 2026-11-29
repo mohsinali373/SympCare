@@ -144,12 +144,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       GlassPanel(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            const CircleAvatar(radius: 24, backgroundColor: Palette.sageWash, child: Icon(Icons.person_outline, color: Palette.pine)),
+            CircleAvatar(radius: 24, backgroundColor: Palette.sageWash, child: Icon(Icons.person_outline, color: Palette.pine)),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(user['name'] as String? ?? '', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)),
-                Text(user['email'] as String? ?? '', style: const TextStyle(color: Palette.muted)),
+                Text(user['email'] as String? ?? '', style: TextStyle(color: Palette.muted)),
               ]),
             ),
           ]),

@@ -163,17 +163,118 @@ class _TiltCardState extends State<TiltCard> {
   }
 }
 
-/// Fade-through page transition used when switching sections.
+/// Page transition with depth: the new section swings in from a slight 3D
+/// tilt while fading and settling into place.
 Widget pageTransition(Widget child, Animation<double> animation) {
   final curved = CurvedAnimation(parent: animation, curve: Motion.curve);
-  return FadeTransition(
-    opacity: curved,
-    child: ScaleTransition(
-      scale: Tween(begin: .985, end: 1.0).animate(curved),
-      child: SlideTransition(
-        position: Tween(begin: const Offset(0, .015), end: Offset.zero).animate(curved),
-        child: child,
-      ),
-    ),
+  return AnimatedBuilder(
+    animation: curved,
+    child: child,
+    builder: (context, child) {
+      final t = curved.value;
+      return Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform(
+          alignment: Alignment.topCenter,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, .0011)
+            ..translateByDouble(0.0, (1 - t) * 26, 0.0, 1.0)
+            ..rotateX((1 - t) * .12)
+            ..scaleByDouble(.97 + t * .03, .97 + t * .03, 1.0, 1.0),
+          child: child,
+        ),
+      );
+    },
   );
+}
+
+/// A soft diagonal light band sweeping across its area on a loop.
+class Shimmer extends StatefulWidget {
+  const Shimmer({super.key, this.period = const Duration(milliseconds: 2400), this.strength = .22});
+
+  final Duration period;
+  final double strength;
+
+  @override
+  State<Shimmer> createState() => _ShimmerState();
+}
+
+class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(vsync: this, duration: widget.period);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (reduceMotion(context)) {
+      _sweep.stop();
+    } else if (!_sweep.isAnimating) {
+      _sweep.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: AnimatedBuilder(
+          animation: _sweep,
+          builder: (context, _) {
+            final x = -1.6 + _sweep.value * 3.2;
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment(x - .6, -.4),
+                  end: Alignment(x + .6, .4),
+                  colors: [
+                    Colors.white.withValues(alpha: 0),
+                    Colors.white.withValues(alpha: widget.strength),
+                    Colors.white.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      );
+}
+
+/// Counts a number up from zero to [value] when it first appears.
+class CountUp extends StatelessWidget {
+  const CountUp({super.key, required this.value, required this.format, this.style});
+
+  final double value;
+  final String Function(double) format;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: reduceMotion(context) ? value : 0, end: value),
+        duration: Motion.fill,
+        curve: Curves.easeOutQuart,
+        builder: (context, v, _) => Text(format(v), style: style),
+      );
+}
+
+/// Shakes its child horizontally whenever [trigger] changes.
+class Shake extends StatelessWidget {
+  const Shake({super.key, required this.trigger, required this.child});
+
+  final int trigger;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        key: ValueKey(trigger),
+        tween: Tween(begin: trigger == 0 ? 1 : 0, end: 1),
+        duration: const Duration(milliseconds: 520),
+        builder: (context, t, child) => Transform.translate(
+          offset: Offset(math.sin(t * math.pi * 6) * (1 - t) * 14, 0),
+          child: child,
+        ),
+        child: child,
+      );
 }

@@ -69,6 +69,7 @@ def public_rules(rules: dict | None = None) -> dict:
             'duration_limits', 'age_limits', 'gender_options', 'default_gender', 'default_category')
     return {key: rules[key] for key in keys if key in rules} | {
         'categories': [group['name'] for group in rules['symptom_categories']],
+        'category_icons': {group['name']: group.get('icon', '') for group in rules['symptom_categories']},
         'risk_levels': [{'name': lvl['name'], 'advice': lvl['advice']} for lvl in rules['personalization']['levels']],
         'personalization_method': rules['personalization']['method'],
     }

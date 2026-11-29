@@ -54,7 +54,7 @@ class HomeScreen extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.monitor_heart_outlined, color: Palette.sageWash, size: 30),
+                  Icon(Icons.monitor_heart_outlined, color: Palette.heroAccent, size: 30),
                   const SizedBox(height: Space.lg),
                   Text('Symptom assessment',
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white)),
@@ -91,7 +91,7 @@ class HomeScreen extends StatelessWidget {
             done == fields.length
                 ? 'Your context is complete and personalises every attention level.'
                 : 'Add age, gender and medical history to personalise your attention level.',
-            style: const TextStyle(color: Palette.muted, height: 1.5),
+            style: TextStyle(color: Palette.muted, height: 1.5),
           ),
           const SizedBox(height: Space.lg),
           MetricBar(label: 'Profile context', value: done / fields.length, display: '$done of ${fields.length}'),
@@ -119,23 +119,38 @@ class HomeScreen extends StatelessWidget {
         for (final t in tiles)
           SizedBox(
             width: width,
-            child: GlassPanel(
-              blur: 0,
-              tint: const Color(0xCCFFFDF9),
-              child: Row(children: [
-                Icon(t.$3, color: t.$4 ?? Palette.pine),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t.$1, style: const TextStyle(color: Palette.muted, fontSize: 13)),
-                    Text(t.$2, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: t.$4 ?? Palette.ink)),
-                  ]),
-                ),
-              ]),
+            child: TiltCard(
+              child: GlassPanel(
+                child: Row(children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (t.$4 ?? Palette.pine).withValues(alpha: .12),
+                      boxShadow: [BoxShadow(color: (t.$4 ?? Palette.pine).withValues(alpha: .25), blurRadius: 14)],
+                    ),
+                    child: Icon(t.$3, color: t.$4 ?? Palette.pine),
+                  ),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(t.$1, style: TextStyle(color: Palette.muted, fontSize: 13)),
+                      _statValue(t.$2, TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: t.$4 ?? Palette.ink)),
+                    ]),
+                  ),
+                ]),
+              ),
             ),
           ),
       ]);
     });
+  }
+
+  /// Numbers count up into place; text values (e.g. a level name) show as-is.
+  Widget _statValue(String value, TextStyle style) {
+    final number = int.tryParse(value);
+    if (number == null) return Text(value, style: style);
+    return CountUp(value: number.toDouble(), format: (v) => v.round().toString(), style: style);
   }
 
   Widget _recent(BuildContext context) {
@@ -146,7 +161,7 @@ class HomeScreen extends StatelessWidget {
         if (recent.isNotEmpty) TextButton(onPressed: () => onNavigate(historyTab), child: const Text('View history')),
       ]),
       const SizedBox(height: Space.md),
-      if (recent.isEmpty) const GlassPanel(blur: 0, child: Text('Completed assessments appear here.')),
+      if (recent.isEmpty) const GlassPanel(child: Text('Completed assessments appear here.')),
       for (final item in recent) ...[
         HistoryTile(
           item: Map<String, dynamic>.from(item as Map),
@@ -160,7 +175,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget _modelCard(BuildContext context) => GlassPanel(
         child: Row(children: [
-          const Icon(Icons.analytics_outlined, color: Palette.clay, size: 28),
+          Icon(Icons.analytics_outlined, color: Palette.clay, size: 28),
           const SizedBox(width: Space.lg),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -168,7 +183,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: Space.xs),
               Text(
                 '${session.model['dataset_status'] ?? ''} · Accuracy, precision, recall and F1 for Random Forest, SVM and Logistic Regression.',
-                style: const TextStyle(color: Palette.muted, height: 1.5),
+                style: TextStyle(color: Palette.muted, height: 1.5),
               ),
             ]),
           ),

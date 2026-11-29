@@ -103,7 +103,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const PanelTitle('Your feedback', icon: Icons.rate_review_outlined),
           const SizedBox(height: Space.sm),
-          const Text('Your answers help evaluate usability and trust. They never change your result.',
+          Text('Your answers help evaluate usability and trust. They never change your result.',
               style: TextStyle(color: Palette.muted)),
           const SizedBox(height: Space.lg),
           if (_loading) const LinearProgressIndicator(semanticsLabel: 'Loading feedback'),
@@ -139,7 +139,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
                 ),
               ),
               const SizedBox(width: Space.lg),
-              if (_status != null) Expanded(child: Text(_status!, style: const TextStyle(color: Palette.muted))),
+              if (_status != null) Expanded(child: Text(_status!, style: TextStyle(color: Palette.muted))),
             ]),
           ],
         ]),
@@ -166,7 +166,7 @@ class _RatingRow extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size(48, 48),
                     padding: EdgeInsets.zero,
-                    backgroundColor: value == i ? Palette.clay : Colors.white.withValues(alpha: .6),
+                    backgroundColor: value == i ? Palette.clay : Palette.fieldFill,
                     foregroundColor: value == i ? Colors.white : Palette.ink,
                     side: BorderSide(color: value == i ? Palette.clay : Palette.lineStrong),
                   ),

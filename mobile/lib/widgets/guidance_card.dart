@@ -26,11 +26,11 @@ class GuidanceCard extends StatelessWidget {
           ],
           if (entry['review_status'] != null) ...[
             const SizedBox(height: Space.lg),
-            Text(entry['review_status'] as String, style: const TextStyle(color: Palette.muted)),
+            Text(entry['review_status'] as String, style: TextStyle(color: Palette.muted)),
           ],
           if (entry['source_url'] != null) ...[
             const SizedBox(height: Space.xs),
-            SelectableText('Source: ${entry['source_url']}', style: const TextStyle(color: Palette.pine, height: 1.5)),
+            SelectableText('Source: ${entry['source_url']}', style: TextStyle(color: Palette.pine, height: 1.5)),
           ],
         ]),
       );

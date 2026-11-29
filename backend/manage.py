@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 import app
 
 parser=argparse.ArgumentParser()
-parser.add_argument('command',choices=['init','check','backup','openapi','seed-demo','feedback-summary'])
+parser.add_argument('command',choices=['init','check','backup','openapi','seed-demo','seed-accounts','feedback-summary'])
 args=parser.parse_args()
 if args.command=='init':
     app.migrate(); print('Migrations applied; symptom and guidance seeds present:',app.DB)
@@ -29,6 +29,11 @@ elif args.command=='openapi':
 elif args.command=='feedback-summary':
     import feedback
     with app.db() as c: print(json.dumps(feedback.summary(c),indent=2))
+elif args.command=='seed-accounts':
+    import accounts
+    result=accounts.seed_accounts(app,app.ROOT/'.local-cache'/'accounts.txt')
+    print('Demo assessments created:',result['demo_assessments_created'])
+    print('Credentials written to (gitignored):',result['credentials_file'])
 elif args.command=='seed-demo':
     import os
     password=os.getenv('SYMPC_DEMO_PASSWORD')

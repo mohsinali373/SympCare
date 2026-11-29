@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../core/appearance.dart';
 import '../core/session.dart';
 import '../core/tokens.dart';
 import '../widgets/backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/navigation.dart';
 import 'assess_screen.dart';
 import 'auth_screen.dart';
 import 'home_screen.dart';
@@ -12,14 +14,15 @@ import 'library_screens.dart';
 import 'model_screen.dart';
 import 'result_screen.dart';
 
-const _destinations = [
-  (Icons.grid_view_outlined, 'Home'),
-  (Icons.add_circle_outline, 'Assess'),
-  (Icons.history, 'History'),
-  (Icons.menu_book_outlined, 'Guidance'),
-  (Icons.person_outline, 'Profile'),
+const destinations = [
+  NavDestination(Icons.grid_view_outlined, Icons.grid_view_rounded, 'Home'),
+  NavDestination(Icons.add_circle_outline, Icons.add_circle, 'Assess'),
+  NavDestination(Icons.history, Icons.history_toggle_off, 'History'),
+  NavDestination(Icons.menu_book_outlined, Icons.menu_book, 'Guidance'),
+  NavDestination(Icons.person_outline, Icons.person, 'Profile'),
 ];
 const _assessTab = 1;
+const _profileTab = 4;
 
 class Workspace extends StatefulWidget {
   const Workspace({super.key, required this.session});
@@ -45,11 +48,11 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   void _scrollTop() => WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
+        if (mounted && _scroll.hasClients) _scroll.animateTo(0, duration: Motion.morph, curve: Motion.curve);
       });
 
   void _select(int tab) {
-    if (tab >= _destinations.length) {
+    if (tab >= destinations.length) {
       _openModel();
       return;
     }
@@ -78,7 +81,10 @@ class _WorkspaceState extends State<Workspace> {
         transitionsBuilder: (context, animation, _, child) => pageTransition(child, animation),
       ));
 
+  Future<void> _signOut() => s.run(s.signOut);
+
   Widget _page() {
+    if (s.restoring) return const _RestoringSplash();
     if (!s.signedIn) return AuthScreen(session: s, scroll: _scroll);
     final report = _report;
     if (report != null) return ResultScreen(session: s, report: report, onClose: () => _showReport(null));
@@ -95,65 +101,70 @@ class _WorkspaceState extends State<Workspace> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: s,
         builder: (context, _) {
+          final appearance = AppearanceScope.of(context);
           final wide = MediaQuery.sizeOf(context).width >= Space.wideBreakpoint;
           final signedIn = s.signedIn;
           if (!signedIn) {
             _tab = 0;
             _report = null;
           }
+          final user = s.user ?? const {};
           return Scaffold(
             extendBody: true,
+            backgroundColor: Colors.transparent,
             body: AmbientBackdrop(
               scroll: _scroll,
               child: SafeArea(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (signedIn && wide) _rail(),
-                  Expanded(child: _content(wide)),
+                  if (signedIn && wide)
+                    SideRail(
+                      destinations: destinations,
+                      selected: _tab,
+                      collapsed: appearance.railCollapsed,
+                      dark: appearance.dark,
+                      userName: user['name'] as String? ?? '',
+                      userEmail: user['email'] as String? ?? '',
+                      enabled: !s.busy,
+                      onSelect: _select,
+                      onToggleCollapse: appearance.toggleRail,
+                      onToggleTheme: appearance.toggleDark,
+                      onSignOut: _signOut,
+                    ),
+                  Expanded(child: _content(wide, appearance)),
                 ]),
               ),
             ),
             bottomNavigationBar: signedIn && !wide
-                ? NavigationBar(
-                    selectedIndex: _tab,
-                    onDestinationSelected: s.busy ? null : _select,
-                    destinations: [for (final d in _destinations) NavigationDestination(icon: Icon(d.$1), label: d.$2)],
-                  )
+                ? FloatingNavBar(destinations: destinations, selected: _tab, onSelect: s.busy ? null : _select)
                 : null,
           );
         },
       );
 
-  Widget _rail() => Padding(
-        padding: const EdgeInsets.fromLTRB(Space.md, Space.lg, 0, Space.lg),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.all(Radii.lg),
-          child: ColoredBox(
-            color: const Color(0x99FFFDF9),
-            child: NavigationRail(
-              selectedIndex: _tab,
-              onDestinationSelected: s.busy ? null : _select,
-              labelType: NavigationRailLabelType.all,
-              leading: const Padding(padding: EdgeInsets.symmetric(vertical: Space.lg), child: BrandMark(size: 40)),
-              destinations: [
-                for (final d in _destinations) NavigationRailDestination(icon: Icon(d.$1), label: Text(d.$2)),
-              ],
-            ),
-          ),
+  Widget _content(bool wide, Appearance appearance) => Column(children: [
+        TopBar(
+          showBrand: !wide || !s.signedIn,
+          dark: appearance.dark,
+          onToggleTheme: appearance.toggleDark,
+          userName: s.signedIn && !wide ? (s.user?['name'] as String?) : null,
+          onProfile: () => _select(_profileTab),
+          onSignOut: _signOut,
         ),
-      );
-
-  Widget _content(bool wide) => Column(children: [
-        _TopBar(showBrand: !wide || !s.signedIn),
-        if (s.busy) const LinearProgressIndicator(minHeight: 2, semanticsLabel: 'Loading'),
-        if (s.error != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-            child: Semantics(liveRegion: true, child: NoticeBanner(s.error!, urgent: true)),
-          ),
+        AnimatedSwitcher(duration: Motion.hover, child: s.busy ? const LiquidLoader() : const SizedBox(height: 3)),
+        AnimatedSize(
+          duration: Motion.morph,
+          curve: Motion.curve,
+          child: s.error == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
+                  child: Semantics(liveRegion: true, child: NoticeBanner(s.error!, urgent: true)),
+                ),
+        ),
         Expanded(
           child: SingleChildScrollView(
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(wide ? Space.xxl : Space.lg, Space.lg, wide ? Space.xxl : Space.lg, 120),
+            padding: EdgeInsets.fromLTRB(wide ? Space.xxl : Space.lg, Space.lg, wide ? Space.xxl : Space.lg, 132),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: Space.maxContent),
@@ -163,7 +174,7 @@ class _WorkspaceState extends State<Workspace> {
                   transitionBuilder: pageTransition,
                   layoutBuilder: (current, previous) => Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
                   child: KeyedSubtree(
-                    key: ValueKey('${s.signedIn}-$_tab-${_report?['id']}-$_assessRun'),
+                    key: ValueKey('${s.restoring}-${s.signedIn}-$_tab-${_report?['id']}-$_assessRun'),
                     child: _page(),
                   ),
                 ),
@@ -174,40 +185,23 @@ class _WorkspaceState extends State<Workspace> {
       ]);
 }
 
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.showBrand});
-
-  final bool showBrand;
-
-  static const _notice = 'Research prototype - not a clinical diagnosis';
+/// Shown briefly at start-up while a saved session is checked, so a signed-in
+/// user never sees the sign-in form flash on reload.
+class _RestoringSplash extends StatelessWidget {
+  const _RestoringSplash();
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-        child: LayoutBuilder(builder: (context, constraints) {
-          final compact = constraints.maxWidth < Space.compactBreakpoint;
-          return Row(children: [
-            Expanded(
-              child: showBrand
-                  ? const Row(children: [
-                      BrandMark(size: 36),
-                      SizedBox(width: Space.md),
-                      Flexible(
-                        child: Text('SympCare',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, letterSpacing: -.4)),
-                      ),
-                    ])
-                  : const SizedBox.shrink(),
-            ),
-            Tooltip(
-              message: _notice,
-              child: compact
-                  ? const Icon(Icons.science_outlined, color: Palette.clay, semanticLabel: _notice)
-                  : const LevelBadge(label: 'Research prototype', color: Palette.clay),
-            ),
-          ]);
-        }),
+  Widget build(BuildContext context) => SizedBox(
+        height: 420,
+        child: Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const BrandMark(size: 64),
+            const SizedBox(height: Space.xl),
+            Text('Restoring your session…', style: TextStyle(color: Palette.muted)),
+            const SizedBox(height: Space.lg),
+            const SizedBox(width: 160, child: LiquidLoader()),
+          ]),
+        ),
       );
 }
 
@@ -231,6 +225,7 @@ class _ModelPageState extends State<_ModelPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.transparent,
         appBar: AppBar(title: const Text('Model performance')),
         extendBodyBehindAppBar: true,
         body: AmbientBackdrop(

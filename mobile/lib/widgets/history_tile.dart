@@ -32,12 +32,10 @@ class HistoryTile extends StatelessWidget {
         child: Pressable(
           child: GlassPanel(
             padding: EdgeInsets.zero,
-            blur: 0,
-            tint: const Color(0xD9FFFDF9),
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radii.lg)),
-              leading: const CircleAvatar(
+              leading: CircleAvatar(
                 backgroundColor: Palette.sageWash,
                 child: Icon(Icons.description_outlined, color: Palette.pine),
               ),
@@ -45,7 +43,7 @@ class HistoryTile extends StatelessWidget {
               subtitle: Padding(
                 padding: const EdgeInsets.only(top: Space.xs),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(details.join('\n'), style: const TextStyle(color: Palette.muted, height: 1.45)),
+                  Text(details.join('\n'), style: TextStyle(color: Palette.muted, height: 1.45)),
                   if (compact && badge != null) ...[const SizedBox(height: Space.sm), badge],
                 ]),
               ),

@@ -23,9 +23,16 @@ SYMPTOMS=engine.catalog
 
 ROOT=Path(__file__).resolve().parents[1]
 DB=Path(os.getenv('SYMPC_DATABASE',str(ROOT/'database'/'sympcare.sqlite3')))
-SESSION_SECONDS=int(os.getenv('SYMPC_SESSION_SECONDS','28800'))
+SESSION_SECONDS=int(os.getenv('SYMPC_SESSION_SECONDS','21600'))
 CORS_ORIGINS=[o.strip() for o in os.getenv('SYMPC_CORS_ORIGINS','http://localhost:8080,http://127.0.0.1:8080').split(',') if o.strip()]
 HISTORY_LIMIT=100
+GOOGLE_CLIENT_ID=os.getenv('SYMPC_GOOGLE_CLIENT_ID','').strip() or None
+GOOGLE_PASSWORD_MARKER='!google'
+def verify_google_token(token):
+    """Verify a Google ID token's signature, audience and expiry; returns its claims."""
+    from google.oauth2 import id_token
+    from google.auth.transport import requests as google_requests
+    return id_token.verify_oauth2_token(token,google_requests.Request(),GOOGLE_CLIENT_ID)
 @contextmanager
 def db():
     c=sqlite3.connect(DB,timeout=15); c.row_factory=sqlite3.Row
@@ -65,6 +72,8 @@ app.add_middleware(CORSMiddleware,allow_origins=CORS_ORIGINS,allow_methods=['GET
 class Credentials(BaseModel):
     email:str=Field(min_length=5,max_length=254,pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
     password:str=Field(min_length=10,max_length=128)
+class GoogleToken(BaseModel):
+    id_token:str=Field(min_length=20,max_length=8192)
 class Register(Credentials):
     name:str=Field(min_length=1,max_length=80)
 class Assessment(BaseModel):
@@ -104,10 +113,11 @@ def current(authorization:str=Header(default='')):
     return dict(row)
 def session(user):
     token=secrets.token_urlsafe(32)
+    now=int(time.time());expires_at=now+SESSION_SECONDS
     with db() as c:
-        c.execute('DELETE FROM sessions WHERE expires_at<?',(int(time.time()),))
-        c.execute('INSERT INTO sessions VALUES(?,?,?)',(digest(token),user,int(time.time())+SESSION_SECONDS))
-    return {'token':token,'expires_in':SESSION_SECONDS}
+        c.execute('DELETE FROM sessions WHERE expires_at<?',(now,))
+        c.execute('INSERT INTO sessions VALUES(?,?,?)',(digest(token),user,expires_at))
+    return {'token':token,'expires_in':SESSION_SECONDS,'expires_at':expires_at}
 @app.get('/health')
 def health(): return {'status':'ok','database':'firebase' if cloud is not None else 'sqlite','firebase_project':cloud.project_id if cloud is not None else None,**model_status()}
 @app.get('/rules')
@@ -133,10 +143,28 @@ def register(data:Register):
 def login(data:Credentials):
     if cloud is not None:return cloud.login(data)
     with db() as c: row=c.execute('SELECT * FROM users WHERE email=?',(data.email.lower().strip(),)).fetchone()
-    # Equal password work for missing accounts.
-    stored=row['password_hash'] if row else pw('dummy-password')
-    if not hmac.compare_digest(pw(data.password,stored.split(':')[0]),stored) or row is None: raise HTTPException(401,'Invalid credentials')
+    # Equal password work for missing and Google-only accounts.
+    stored=row['password_hash'] if row and ':' in row['password_hash'] else pw('dummy-password')
+    if not hmac.compare_digest(pw(data.password,stored.split(':')[0]),stored) or row is None or ':' not in row['password_hash']:
+        raise HTTPException(401,'Invalid credentials')
     return session(row['id'])
+@app.get('/auth/providers')
+def providers(): return {'password':True,'google_client_id':GOOGLE_CLIENT_ID}
+@app.post('/auth/google')
+def google_login(data:GoogleToken):
+    if not GOOGLE_CLIENT_ID: raise HTTPException(503,'Google sign-in is not configured on this server')
+    if cloud is not None: raise HTTPException(501,'Google sign-in is available in SQLite mode only')
+    try: claims=verify_google_token(data.id_token)
+    except ValueError: raise HTTPException(401,'Google sign-in could not be verified')
+    if not claims.get('email_verified') or not claims.get('email'): raise HTTPException(401,'Google account email is not verified')
+    email=claims['email'].lower().strip();name=(claims.get('name') or email.split('@')[0]).strip()[:80]
+    with db() as c:
+        row=c.execute('SELECT id FROM users WHERE email=?',(email,)).fetchone()
+        if row: uid=row['id']
+        else:
+            uid=str(uuid.uuid4())
+            c.execute('INSERT INTO users(id,email,name,password_hash,gender,auth_provider) VALUES(?,?,?,?,?,?)',(uid,email,name,GOOGLE_PASSWORD_MARKER,RULES['default_gender'],'google'))
+    return session(uid)
 @app.post('/auth/logout')
 def logout(user=Depends(current),authorization:str=Header()):
     if cloud is not None:return cloud.logout(user)

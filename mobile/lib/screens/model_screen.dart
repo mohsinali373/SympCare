@@ -53,7 +53,7 @@ class _ModelScreenState extends State<ModelScreen> {
         const SizedBox(height: Space.sm),
         Text('${cv['k']}-fold × ${cv['repeats']} repeats on ${cv['unique_patterns']} unique patterns '
             '(${cv['duplicates_removed']} duplicate rows removed from ${cv['raw_rows']}).',
-            style: const TextStyle(color: Palette.muted)),
+            style: TextStyle(color: Palette.muted)),
         const SizedBox(height: Space.lg),
         for (final row in rows) ...[
           Text(_modelNames[row['model']] ?? row['model'] as String, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
@@ -78,12 +78,12 @@ class _ModelScreenState extends State<ModelScreen> {
           const PanelTitle('Held-out results per condition', icon: Icons.table_chart_outlined),
           const SizedBox(height: Space.sm),
           Text('${heldOut['evaluation_type']} · accuracy ${(heldOut['accuracy'] as num).toStringAsFixed(3)}',
-              style: const TextStyle(color: Palette.muted)),
+              style: TextStyle(color: Palette.muted)),
           const SizedBox(height: Space.lg),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: DataTable(
-              headingTextStyle: const TextStyle(fontWeight: FontWeight.w600, color: Palette.ink),
+              headingTextStyle: TextStyle(fontWeight: FontWeight.w600, color: Palette.ink),
               columns: const [
                 DataColumn(label: Text('Condition')),
                 DataColumn(label: Text('Precision'), numeric: true),
@@ -121,7 +121,7 @@ class _ModelScreenState extends State<ModelScreen> {
             children: [
               TableRow(children: [
                 const SizedBox(),
-                for (final l in labels) Padding(padding: const EdgeInsets.all(6), child: Text(l, style: const TextStyle(fontSize: 12, color: Palette.muted))),
+                for (final l in labels) Padding(padding: const EdgeInsets.all(6), child: Text(l, style: TextStyle(fontSize: 12, color: Palette.muted))),
               ]),
               for (int i = 0; i < labels.length; i++)
                 TableRow(children: [
